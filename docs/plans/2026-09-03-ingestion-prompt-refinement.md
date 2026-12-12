@@ -1,6 +1,8 @@
 # MemoryApi Ingestion Prompt Refinement
 
-**Status:** Proposed
+**Status:** Partially implemented. Commit `c7ecb9e` (2026-09-04) shipped the transport/prompt
+plumbing this plan depends on — see "Implementation status" below for what landed and what's
+still open.
 
 **Applies to:** `categorization.txt`, `tagging.txt`, `memory_summary.txt`, their rendering/call sites, and ingestion-quality evaluation
 
@@ -19,6 +21,42 @@ Classification, tagging, and summarization are three different jobs with differe
 MemoryApi owns the production taxonomy, annotation guidance, and application-specific benchmark data. LMEval receives versioned snapshots for controlled prompt/model comparison and returns advisory promotion records. A successful LMEval result never updates MemoryApi automatically; promotion requires an explicit source change and an end-to-end test-environment evaluation.
 
 `tag_suggestion.md` and `aggregation_summary.txt` are intentionally deferred. They solve different open-vocabulary and post-retrieval tasks and require separate datasets and metrics.
+
+## Implementation status (as of `c7ecb9e`, 2026-09-04)
+
+**Shipped:**
+
+- System/user message separation via `RenderedTaskPrompt` (`src/models/ingestionTask.ts`,
+  `src/services/promptTemplateService.ts`), with `promptVersion` and a `taxonomySha256` for
+  category/tag-vocabulary provenance.
+- The `<memory>` delimiter convention with closing-tag escaping (`wrapMemoryContent()`), and
+  "treat this as untrusted data" framing added to all three system prompts.
+- Per-task model configuration: `config.TASK_MODELS` (`src/services/configService.ts`),
+  `LLM_MODEL_CLASSIFICATION`/`LLM_MODEL_TAGGING`/`LLM_MODEL_SUMMARY` env vars each defaulting to
+  `LLM_MODEL`, and `TaskModelRuntimeRegistry` (`src/services/taskModelRuntime.ts`), which dedupes
+  clients by model, validates every configured model is reachable, and fails at
+  `MemoryRAGSystem.initialize()` (boot) rather than at first ingestion.
+- `LMApiClient` moved off flattened prompts to structured `messages` against
+  `/api/chat/completions/any`, matching LMEval's transport (see
+  `docs/plans/2026-09-04-lmeval-transport-parity-handoff.md`).
+- `finishReason` now flows from `ModelClient.respond()` into evaluation reports; evaluator CLIs
+  accept `--provider=lmapi`.
+- Removed the temporary full rendered-tagging debug log.
+
+**Not yet done** (still applies as written below):
+
+- Temperature-0 / retuned token ceilings for classification and tagging (parameters are still
+  `temperature: 0.3` for all three tasks — see "Inference parameters and caching").
+- Cache invalidation by prompt version/taxonomy hash (prompt caches are still keyed by input only).
+- Versioned evaluation datasets under `src/evals/datasets/v1/`, the annotation guide under
+  `docs/evaluation/`, and `evaluateSummarization.ts`.
+- Dataset validation, the LMEval snapshot export command, and the
+  `memory-eval-snapshot.v1`/`prompt-promotion-record.v1` schemas under `docs/evaluation/schemas/`.
+- The raw-vs-pipeline `IngestionEvalResult` envelope and associated retry/filter refactor.
+- The prompt content fixes captured in `docs/evaluation/prompt-refinement-findings.md` (Rx01–Rx05:
+  contradicted tagging examples, the Favorite rule, the Preference/History tie-breaker, the
+  summary prompt's real purpose, and description normalization) — the prompt files only gained the
+  untrusted-data framing in this commit, not these content corrections.
 
 ## Current-State Findings
 
