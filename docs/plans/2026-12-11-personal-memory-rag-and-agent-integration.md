@@ -103,6 +103,8 @@ Use SQLite for authoritative text and eligibility, Qdrant for meaning, and optio
 
 Borrow [Mem0's fact extraction and scoped retrieval](https://docs.mem0.ai/core-concepts/how-it-works), [OpenViking's tiered reads](https://github.com/NousResearch/hermes-plugin-openviking) and [Graphiti's temporal history](https://github.com/getzep/graphiti). Start with reviewed facts and explicit dates. Avoid automatic conflict resolution based on similarity alone.
 
+The [Mem0 research and pilot proposal](./2026-12-11-mem0-intelligent-extraction.md) explores optional automatic recall and review drafts from ordinary conversation after the explicit baseline. The current pilot stays explicit.
+
 - **Recall** returns up to five dated facts with stable IDs, project when present and a truncation flag. Default to 800 tokens, cap at 2,000 and measure the serialized response with the configured tokenizer or a documented conservative estimate. Prefer reviewed descriptions or complete source excerpts that retain identifiers and negations.
 - **Detail** fetches one authorized original by ID with bounded pagination and source metadata. Never return embeddings, internal prompts, raw graph objects or debug payloads.
 - **Synthesis** remains opt-in through the existing aggregation path. Require evidence IDs per claim. Validate citations against retrieved IDs, surface contradictions and fall back to excerpts when generation fails. Treat retrieved text as untrusted data.
