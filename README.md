@@ -1,5 +1,7 @@
 # Memory API
 
+[Task checklist](TASKS.md) · [Hermes pilot](docs/plans/2026-12-11-hermes-memoryapi-pilot.md) · [Implementation handoff](docs/plans/2026-12-11-memoryapi-implementation-handoff.md)
+
 MemoryAPI is a personal memory service for retrieving preferences, project decisions and history across conversations. The goal is to approve a fact once and let Hermes and local coding agents recall the same current evidence.
 
 **Start here** · [Project audit](docs/evaluation/2026-12-11-project-audit.md) · [Implementation roadmap](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md) · [Data safety](docs/AI_AGENTS.md) · [Development setup](#getting-started)
@@ -13,7 +15,7 @@ MemoryAPI is a personal memory service for retrieving preferences, project decis
 | SQLite | Memory rows, review state, index mappings, suggestions and search history. Updates across stores can diverge. Revision history and full-text recall are planned. |
 | Neo4j | Relationship storage. The summary path uses a second embedding lookup. Graph reads can degrade gracefully, but startup and writes still depend on graph operations. |
 | Inference | LM Studio, Ollama or LMApi for enrichment and summarization. Verify the embedding model separately. |
-| MCP | Local stdio tools for search, review proposals and bulk listing. Authenticated HTTP, compact recall and the Hermes pilot are planned. |
+| MCP | Local stdio tools for search, review proposals and bulk listing. Authenticated HTTP and compact recall are planned. |
 
 Keep the API behind a trusted local boundary. The standalone router includes administration and direct write endpoints without built-in client authentication. The review queue alone cannot enforce approved-only retrieval yet. Do not expose this router directly to agent clients or publish it to the internet.
 
@@ -273,7 +275,7 @@ The [MCP server](src/app/memoryMcpServer.ts) runs as a separate stdio process wi
 | `add_memory` | Accepts `Content` and returns a queue ID. Approval is still required. |
 | `list_all_memories` | Administrative bulk read that can include unapproved records. Keep unavailable to ordinary agents. |
 
-The [Hermes pilot](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md) proposes a new tool surface alongside OpenViking. Those configuration examples depend on future implementation.
+Hermes uses the existing REST search endpoint for explicit lookups in the [standalone pilot](docs/plans/2026-12-11-hermes-memoryapi-pilot.md).
 
 ## HTTP File Testing in VS Code
 To easily test API endpoints using the provided `.http` files (such as `src/samples/memoryApiTest.http`), install the **REST Client** extension for VS Code:

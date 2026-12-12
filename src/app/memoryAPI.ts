@@ -115,6 +115,9 @@ memoryRouter.get('/memories/tags', async (req: Request, res: Response) => {
 memoryRouter.put('/memories/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        if (typeof id !== 'string') {
+            return res.status(400).json({ error: 'Invalid memory ID' });
+        }
         const updates: Partial<Memory> = req.body;
 
         await memorySystem.updateMemory(id, updates);
@@ -129,6 +132,9 @@ memoryRouter.put('/memories/:id', async (req: Request, res: Response) => {
 memoryRouter.delete('/memories/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        if (typeof id !== 'string') {
+            return res.status(400).json({ error: 'Invalid memory ID' });
+        }
         await memorySystem.deleteMemory(id);
         res.json({ message: 'Memory deleted successfully' });
     } catch (error) {
@@ -257,6 +263,9 @@ memoryRouter.delete('/memories/suggested-tags/:id', async (req: Request, res: Re
 memoryRouter.get('/memories/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        if (typeof id !== 'string') {
+            return res.status(400).json({ error: 'Invalid memory ID' });
+        }
         const memory = await memorySystem.getMemoryById(id);
         if (!memory) {
             return res.status(404).json({ error: 'Memory not found' });

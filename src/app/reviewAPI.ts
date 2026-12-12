@@ -50,7 +50,7 @@ reviewRouter.get('/review/queue', async (req: Request, res: Response) => {
 reviewRouter.put('/review/queue/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        if (parsePositiveId(id) === undefined) {
+        if (typeof id !== 'string' || parsePositiveId(id) === undefined) {
             return res.status(400).json({ error: 'Invalid review queue ID' });
         }
         const updates = req.body;
@@ -83,7 +83,7 @@ reviewRouter.put('/review/queue/:id', async (req: Request, res: Response) => {
 reviewRouter.delete('/review/queue/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        if (parsePositiveId(id) === undefined) {
+        if (typeof id !== 'string' || parsePositiveId(id) === undefined) {
             return res.status(400).json({ error: 'Invalid review queue ID' });
         }
         const success = await reviewService.deleteFromQueue(id);
@@ -125,7 +125,7 @@ reviewRouter.get('/review/tags', async (req: Request, res: Response) => {
 reviewRouter.post('/review/commit/:id', async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        if (parsePositiveId(id) === undefined) {
+        if (typeof id !== 'string' || parsePositiveId(id) === undefined) {
             return res.status(400).json({ error: 'Invalid review queue ID' });
         }
         const memoryId = await reviewService.commitMemory(id);

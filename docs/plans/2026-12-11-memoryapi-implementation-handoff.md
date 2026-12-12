@@ -12,7 +12,7 @@ Hermes proposes a project decision on explicit request. A person reviews it once
 
 **Decisions already made**
 
-- Hermes keeps OpenViking as its external provider. Add MemoryAPI through MCP alongside it. Teach tool use through instructions and examples. No training, transcript import or provider replacement in this release.
+- Hermes keeps OpenViking as its external provider. The standalone pilot uses MemoryAPI REST search and reviewable candidate drafts.
 - Hermes, VS Code Copilot, Claude Code and Codex have **equal recall access to all approved personal memories**. Each gets its own revocable credential. Proposal and administration rights are separate. No implicit project filter. Optional MCP profiles are M9.
 - SQLite becomes authoritative after reconciliation. Keep Qdrant for semantic search, add SQLite FTS5 for exact and lexical matches and leave Neo4j optional. Keep normal recall independent of generative inference.
 - Private LAN or Tailnet only. A remote model can still receive returned text. Qualify clients with synthetic data before any personal rollout.
@@ -137,8 +137,7 @@ For each item add a failing test first where practical. Keep one behavior change
 
 ### H11 — Prove the Hermes workflow · M5
 
-- [ ] **H11** Check installed Hermes and OpenViking versions, active profile and secret handling. Use the M5 sample only after H10 passes. Start with a separate test profile and synthetic endpoint. Retain the existing OpenViking provider. Register MemoryAPI read tools, then enable review proposals after read verification. Write skill guidance using M5 and the real tool names.
-- **Verify** run the scenario below across fresh sessions. Inspect whether OpenViking re-ingests tool results or repeats facts. Disable the MCP entry and skill to prove rollback. Compare OpenViking alone against coexistence for two weeks. Record immediate integration and longitudinal results separately. Do not claim that the observation period passed in one session.
+Use the [standalone pilot](./2026-12-11-hermes-memoryapi-pilot.md). Verify synthetic recall from a private Hermes session, then draft candidates in chat and verify manual approval and fresh-session recall. The helper and skill are available. Standalone test stores were reachable, but LMApi inference and live Hermes qualification are pending.
 
 ### H12 — Qualify coding clients · M6, A11
 
@@ -165,7 +164,7 @@ Use the [release scorecard](./2026-12-11-personal-memory-rag-and-agent-integrati
 
 If an integration is unavailable, separate the cause from the symptom. The audit saw empty test SQLite and Neo4j, a missing test Qdrant collection and disconnected LMApi from the API container. Recheck current state. Verify network location, test target, credentials and model readiness before concluding that a database or provider needs starting. Do not reset or reseed to diagnose connectivity. Continue independent work with stubs and label it accordingly.
 
-**Deferred:** M7 native Hermes provider, M8 database consolidation and M9 MCP profiles are decision points. Record benchmark evidence and recommendations. Leave OpenViking, the database stack and equal access in place unless the owner selects a follow-up. Do not run a production migration as part of qualification.
+**Deferred** — Review other clients individually after Hermes. M8 database consolidation and M9 MCP profiles are decision points. Record benchmark evidence and recommendations. Leave OpenViking, the database stack and equal access in place unless the owner selects a follow-up. Do not run a production migration as part of qualification.
 
 ### Progress log
 
@@ -196,7 +195,7 @@ Rollback or recovery check:
 Next exact action, entry point and unmet prerequisite:
 ```
 
-**Initial resume point:** H01. Recheck the tree and reproduce the build and test baseline. No implementation item is complete merely because its design is documented.
+**Resume point:** [TASKS.md](../../TASKS.md) tracks remaining work. Continue at H03 for the service or the [Hermes pilot](./2026-12-11-hermes-memoryapi-pilot.md) for standalone service and Hermes qualification. No implementation item is complete merely because its design is documented.
 
 #### 2026-12-11 · H01 · Base `8948e28`
 

@@ -31,9 +31,13 @@ export async function startStandalone() {
     app.use(buildRouter());
 
     await initialize();
-    return app.listen(config.PORT, () => {
+    const onListening = () => {
         console.log(`Server running on port ${config.PORT}`);
-    });
+    };
+    const bindHost = process.env.MEMORYAPI_BIND_HOST;
+    return bindHost
+        ? app.listen(config.PORT, bindHost, onListening)
+        : app.listen(config.PORT, onListening);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

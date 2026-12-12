@@ -1,0 +1,5 @@
+name: memoryapi-cue
+version: "0.1.0"
+description: Suggest the memoryapi skill on explicit recall and shared-memory requests in a private CLI session.
+provides_hooks:
+  - pre_llm_call
