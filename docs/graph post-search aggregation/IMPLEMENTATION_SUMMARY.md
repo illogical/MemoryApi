@@ -1,5 +1,7 @@
 # Implementation Summary: Graph + Vector Results Merging
 
+> **December 2026 review.** Use the [project audit](../evaluation/2026-12-11-project-audit.md) for verified behavior and the [personal memory roadmap](../plans/2026-12-11-personal-memory-rag-and-agent-integration.md) for sequencing. The current summary path runs two embedding searches. SQLite lexical recall and graph traversal are proposed changes. Treat the details below as historical design context.
+
 ## What Was Changed
 
 ### Files Modified

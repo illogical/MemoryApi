@@ -12,6 +12,16 @@ MemoryAPI has three data environments: `production`, `development`, and `test`.
 4. `seedMemories.json` is the production seed source. Do not modify it for test purposes.
 5. Production writes require `MEMORY_ALLOW_PRODUCTION_WRITES=true`. Reset/destroy scripts always refuse production.
 
+## Known discrepancies to check before maintenance
+
+The rules below are requirements. See the [project audit](evaluation/2026-12-11-project-audit.md) for paths that still violate them.
+
+- The review service uses `New`. Do not run the status migration independently of a compatible queue reader and writer. Verify pending records remain reviewable before and after migration.
+- SQL module import can open a database and run schema changes. For read-only audits, use a read-only connection without importing the application stores. Verify targets before initialization.
+- Guard migrations and example scripts before use. A production seed command currently supplies its own opt-in. Never invoke it in automation.
+- Keep reminder delivery mocked or disabled for test and seed work. The configured placeholder can still trigger an outbound request.
+- Treat the isolation verifier as a configuration check. Verify live test targets separately without resets.
+
 ## Memory Status Rules
 
 Only memories with `Status = 'stored'` appear in semantic search results.
@@ -42,12 +52,15 @@ Default Neo4j isolation is Community Edition compatible: one Neo4j instance per 
 Import and call guards at the top of any script that writes or destroys data:
 
 ```ts
-import { assertCanWriteMemory, assertNotProduction } from '../services/memoryEnvironmentService';
+import { assertCanWriteMemory, assertNotProduction, assertTestEnvironment } from '../services/memoryEnvironmentService';
 
 // Use in seed scripts (allows production with explicit opt-in via MEMORY_ALLOW_PRODUCTION_WRITES=true):
 assertCanWriteMemory('myScript');
 
-// Use in reset/eval/test scripts (always blocks production, no opt-in possible):
+// Tests and evaluations require test specifically.
+assertTestEnvironment('myEvaluation');
+
+// Reset scripts must always reject production.
 assertNotProduction('myScript');
 ```
 
@@ -61,19 +74,19 @@ Use `assertNotProduction` for anything that could wipe or corrupt data. Use `ass
 | `development` | `seedMemories.json` + `sampleMemories.json` | seed=`stored`, sample=`draft` |
 | `test`        | `seedMemories.json` + `sampleMemories.json` | seed=`stored`, sample=`draft` |
 
-## Available npm Scripts
+## Available npm scripts
 
 ```bash
 npm run seed:dev          # seed development environment
 npm run seed:test         # seed test environment
-npm run seed:prod         # seed production (requires MEMORY_ALLOW_PRODUCTION_WRITES=true)
+# Production seeding requires separate operator review.
 npm run reset:dev         # wipe development environment
 npm run reset:test        # wipe test environment
 npm run refresh:dev       # reset + reseed development
 npm run refresh:test      # reset + reseed test
-npm run neo4j:community:up  # start separate Neo4j Community instances
-npm run migrate:statuses  # migrate old New/Reviewed/Archived status values
-npm run verify:data-isolation  # verify all three environments are isolated
+npm run databases:up      # start Qdrant and three Neo4j Community instances
+npm run databases:ps      # inspect container status
+npm run verify:data-isolation  # check environment mappings and write guard
 ```
 
 ## What NOT to Do

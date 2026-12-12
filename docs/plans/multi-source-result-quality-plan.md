@@ -1,5 +1,7 @@
 # Multi-Source Result Quality Plan
 
+> **December 2026 review.** Use the [project audit](../evaluation/2026-12-11-project-audit.md) for verified behavior and the [personal memory roadmap](../plans/2026-12-11-personal-memory-rag-and-agent-integration.md) for sequencing. The current summary path runs two embedding searches. SQLite lexical recall and graph traversal are proposed changes. Treat the details below as historical design context.
+
 **Date:** 2026-08-27
 **Area:** How Qdrant, Neo4j, and SQLite results reach the aggregation LLM — and how to make that payload maximally usable by a downstream LLM (Copilot/Claude via MCP)
 **Scope:** Retrieval fan-out, merge, serialization, and MCP response shape. Ingestion quality is out of scope.

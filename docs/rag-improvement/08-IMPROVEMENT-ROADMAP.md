@@ -1,5 +1,7 @@
 # Improvement Roadmap
 
+> **December 2026 review.** Use the [project audit](../evaluation/2026-12-11-project-audit.md) for verified behavior and the [personal memory roadmap](../plans/2026-12-11-personal-memory-rag-and-agent-integration.md) for sequencing. The current summary path runs two embedding searches. SQLite lexical recall and graph traversal are proposed changes. Treat the details below as historical design context.
+
 > Prioritized list of improvements for a coding assistant to implement. Each item references its detailed specification in the corresponding documentation file.
 
 ## How to Read This

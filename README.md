@@ -1,32 +1,21 @@
 # Memory API
 
-## Purpose
-The primary purpose of the Memory API is to endow AI assistants and agents with **long-term, semantic memory**. By moving beyond simple stateless interactions or limited context windows, this system allows agents to:
-1.  **Remember** user preferences, past projects, and specific instructions over time.
-2.  **Retrieve** relevant context based on semantic meaning, not just keyword matching.
-3.  **Synthesize** fragmented memories into coherent summaries, providing a "working memory" for complex tasks.
+MemoryAPI is a personal memory service for retrieving preferences, project decisions and history across conversations. The goal is to approve a fact once and let Hermes and local coding agents recall the same current evidence.
 
-This project serves as a backend reference implementation for building **Retrieval-Augmented Generation (RAG)** workflows that are specifically tuned for personal knowledge management and agentic context.
+**Start here** · [Project audit](docs/evaluation/2026-12-11-project-audit.md) · [Implementation roadmap](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md) · [Data safety](docs/AI_AGENTS.md) · [Development setup](#getting-started)
 
-## Overview
-Memory API is a TypeScript/Node.js backend service designed to store, retrieve, and semantically search user memories using vector embeddings and a Retrieval-Augmented Generation (RAG) architecture. It leverages Qdrant for vector storage and LM Studio for text embedding, summarization, categorization, and tagging. The API supports categorization, tagging, semantic search, and CRUD operations for memories, making it suitable for personal assistants, knowledge management, and context-aware applications.
+## Current capabilities and limitations
 
-## Intentions
-- **Semantic Memory Storage:** Store user memories (preferences, reminders, code snippets, history, notes, prompts) as vector embeddings for efficient semantic search and retrieval.
-- **RAG Architecture:** Use LM Studio models to generate embeddings, summaries, categories, and tags, and Qdrant to store and search memories by similarity.
-- **Automatic Categorization & Tagging:** When adding a memory, the system uses LM Studio and prompt templates to automatically classify, tag, and summarize the content in parallel.
-- **Context Synthesis (MCP-Ready):** Beyond simple retrieval, the system aggregates and summarizes search results into concise narratives or bulleted fact lists. This is designed for consumption by other LLMs (e.g., via the Model Context Protocol) to reduce context window noise.
-- **Flexible Categorization & Tagging:** Memories are categorized and tagged for advanced filtering and organization. Tag-based and category-based search endpoints are available.
-- **RESTful API:** Expose endpoints for adding, searching, updating, and deleting memories, as well as retrieving statistics.
+| Component | Current behavior |
+| --- | --- |
+| Express and review UI | Direct CRUD and a separate human review queue. Use synthetic fixtures while approval and access controls are being corrected. |
+| Qdrant | Embedding similarity, payload filters and direct record reads. Existing index creation assumes 768 dimensions. |
+| SQLite | Memory rows, review state, index mappings, suggestions and search history. Updates across stores can diverge. Revision history and full-text recall are planned. |
+| Neo4j | Relationship storage. The summary path uses a second embedding lookup. Graph reads can degrade gracefully, but startup and writes still depend on graph operations. |
+| Inference | LM Studio, Ollama or LMApi for enrichment and summarization. Verify the embedding model separately. |
+| MCP | Local stdio tools for search, review proposals and bulk listing. Authenticated HTTP, compact recall and the Hermes pilot are planned. |
 
-## Architecture
-- **Express.js API:** Handles HTTP requests and routes for memory operations.
-- **Qdrant Vector Database:** Stores memory embeddings and metadata, enabling fast similarity search and filtering.
-- **SQLite Database:** Stores revisions, audit logs, and history for long-term persistence and relational integrity.
-- **Neo4j Graph Database (optional):** Persists relationships for graph-driven queries and status reporting; API degrades gracefully if unavailable.
-- **LLM + Embeddings Providers (LM Studio, Ollama, or LMApi):** Generates embeddings, summaries, categories, and tags for memories; provider and model are configurable via `.env`. LMApi provides advanced pooling and routing for multiple Ollama instances.
-- **TypeScript Models & Services:** Strongly-typed interfaces for memory objects, modular services for prompt templates and business logic.
-- **Dockerized Deployment:** Includes Dockerfile and docker-compose for easy local or cloud deployment.
+Keep the API behind a trusted local boundary. The standalone router includes administration, direct write and seed endpoints without built-in client authentication. The review queue alone cannot enforce approved-only retrieval yet. Do not expose this router directly to agent clients or publish it to the internet.
 
 ## Running under HomeBase
 
@@ -34,7 +23,7 @@ MemoryApi can also run as a hosted application inside [HomeBase](https://home.ba
 - `SQLITE_DB_PATH` and `PROMPT_TEMPLATE_BASE_PATH` are derived from HomeBase's injected `dataPath`/`repositoryRoot`, not `.env`.
 - `LLM_HOST` is overridden to reach LMApi over loopback (`http://127.0.0.1:<HOMEBASE_PORT>/lmapi`) instead of the standalone `.env` value, since both apps share the same host process.
 - `QDRANT_URL`/`NEO4J_*_URI` still come from `.env`/process env as usual.
-- Standalone mode (`npm run dev`/`api`/`start`) is unaffected — it keeps serving `/api/...` at the process root exactly as before.
+- Standalone mode (`npm run dev` or `npm run api`) is unaffected — it keeps serving `/api/...` at the process root exactly as before.
 
 ### Core Services
 
@@ -42,7 +31,7 @@ MemoryApi can also run as a hosted application inside [HomeBase](https://home.ba
 The central engine of the application. It orchestrates the interaction between the vector database (Qdrant) and the LLM provider.
 -   **Lifecycle Management:** Handles the full pipeline of adding memories: text summarization, auto-classification, auto-tagging, embedding generation, and vector storage.
 -   **Search Orchestration:** Manages semantic search queries, filtering by category or tags, and retrieving payload data.
--   **Model Management:** Dynamically loads and unloads embedding and inference models to optimize resource usage.
+-   **Model management** initializes the configured embedding and task clients.
 
 #### MemoryPostSearchAggregator (src/services/memoryPostSearchAggregator.ts)
 A specialized service responsible for **post-retrieval processing**. Raw search results from a vector database can be repetitive or fragmented. This aggregator transforms them into high-quality context.
@@ -50,9 +39,10 @@ A specialized service responsible for **post-retrieval processing**. Raw search 
     -   **Linear:** Summarizes top results into a single narrative or list.
     -   **Cluster (Category/Tag):** Groups memories by metadata and generates focused summaries for each cluster (e.g., "Project Updates", "Personal Preferences").
     -   **Hybrid:** Combines global summaries with detailed cluster breakdowns.
--   **MCP Optimization:** The output is structured specifically for tool use by AI agents (like GitHub Copilot), providing `narrative` (for understanding) and `bullets` (for strict fact adherence).
+-   **Response size** can include full hits and internal prompts alongside summaries. The linear `both` option currently returns the narrative only. Hybrid combines summary styles and does not enable lexical retrieval.
+
 ### LMApi Provider (Ollama Pooling)
-The system supports **LMApi**, a specialized provider that pools multiple Ollama servers to provide high availability and intelligent request routing. This is ideal for production environments or multi-user setups.
+LMApi can route requests across Ollama servers. Verify model availability from the process running MemoryAPI.
 
 **Benefits of LMApi over direct Ollama:**
 - **Sticky Assignment:** Minimizes model loading overhead by prioritizing servers already running the requested model.
@@ -60,17 +50,17 @@ The system supports **LMApi**, a specialized provider that pools multiple Ollama
 - **Capacity Overflow:** Maximizes throughput by utilizing available parallel slots on busy servers when necessary.
 - **Priority Queueing:** Ensures reliable request handling during peak load by queueing requests until slots become available.
 ### Key Components
-- [src/app/qdrantAPI.ts](src/app/qdrantAPI.ts): Express router implementing Memory API endpoints backed by `MemoryRAGSystem`.
+- [src/app/memoryAPI.ts](src/app/memoryAPI.ts): Express router implementing Memory API endpoints backed by `MemoryRAGSystem`.
 - [src/services/memoryRAGSystem.ts](src/services/memoryRAGSystem.ts): Core business logic for memory storage, semantic search, categorization, tagging, and summary generation.
 - [src/services/memoryPostSearchAggregator.ts](src/services/memoryPostSearchAggregator.ts): Clustering and summarization of search results for LLM consumption.
 - [src/services/promptTemplateService.ts](src/services/promptTemplateService.ts): Loads and renders prompt templates for categorization and tagging tasks.
 - [src/prompts/categorization.txt](src/prompts/categorization.txt), [src/prompts/tagging.txt](src/prompts/tagging.txt), [src/prompts/aggregation_summary.txt](src/prompts/aggregation_summary.txt): Prompt templates for memory processing.
 - [src/app/index.ts](src/app/index.ts): Entry point for the Express server; mounts API routers and serves the review UI.
-- [src/routes/](src/routes/), [src/controllers/](src/controllers/), [src/models/](src/models/): Example structure for modular API development.
+- [Review router](src/app/reviewAPI.ts) and [MCP server](src/app/memoryMcpServer.ts) expose different interfaces to the same backend.
 
 # Memory Data Environments
 
-MemoryAPI supports three data environments: **production**, **development**, and **test**. Each environment points at separate SQLite, Qdrant, and Neo4j targets so that tests, evaluations, and development work cannot corrupt real memories.
+MemoryAPI supports three data environments: **production**, **development**, and **test**. Each environment has separate default storage targets. Verify the effective values before operations, especially under HomeBase.
 
 ## Storage Targets by Environment
 
@@ -93,7 +83,7 @@ Set `MEMORY_DATA_ENV` in your `.env` to select an environment. `configService` d
 | `archived` | Retired/stale                        | No                  |
 | `rejected` | Human-reviewed and excluded          | No                  |
 
-Only `stored` memories appear in semantic search results. New memories created via the review UI start as `draft` until promoted.
+**Required behavior** is stored-only recall. The current review queue uses legacy `New`. Migrating rows to `draft` before updating the queue hides those rows from review. Search and bulk listing do not consistently enforce the table above.
 
 ## Seeding Policy
 
@@ -111,14 +101,12 @@ Production writes are blocked by default. The guard is controlled by two env var
 - `MEMORY_DATA_ENV=production` — activates production storage targets.
 - `MEMORY_ALLOW_PRODUCTION_WRITES=true` — required opt-in for seed/write operations.
 
-Reset and destructive scripts always refuse production regardless of `MEMORY_ALLOW_PRODUCTION_WRITES`.
-
-**To intentionally seed production:**
-```bash
-MEMORY_DATA_ENV=production MEMORY_ALLOW_PRODUCTION_WRITES=true npm run seed:prod
-```
+Reset and refresh scripts must always refuse production. The current production seed script sets the opt-in flag itself. Treat invoking it as a production write. Some migrations and schema initialization lack equivalent protection. Review the [audit](docs/evaluation/2026-12-11-project-audit.md) before running maintenance.
 
 ## Development Refresh Workflow
+
+These commands change data. Verify all three resolved targets first. Keep external reminder delivery disabled or mocked, including for test seeds. A placeholder token can still trigger a request. Do not use refresh to diagnose a missing collection.
+
 
 ```bash
 npm run refresh:dev    # reset dev stores + reseed (seed + sample data)
@@ -149,11 +137,11 @@ MemoryApi runs infrequently (single-user, low-traffic), so this is easy to forge
 
 ```bash
 npm run databases:up      # starts Qdrant + 3 Neo4j instances
-npm run databases:ps      # check they're healthy
+npm run databases:ps      # check container status
 npm run databases:down    # stop them
 ```
 
-This uses [docker-compose.databases.yml](docker-compose.databases.yml), which publishes every port on `127.0.0.1` only (no LAN exposure — this is a personal service). `.env`'s `QDRANT_URL`/`NEO4J_*_URI` should point at `localhost` accordingly. If a container's data volume is fresh, reseed it: `npm run seed:dev` / `npm run seed:test` / `npm run seed:prod`.
+This uses [docker-compose.databases.yml](docker-compose.databases.yml), which publishes every port on `127.0.0.1` only (no LAN exposure — this is a personal service). `.env`'s `QDRANT_URL`/`NEO4J_*_URI` should point at `localhost` accordingly. A running container can still have an empty database or missing collection. Verify the selected environment before provisioning anything.
 
 ## Neo4j Isolation
 
@@ -179,84 +167,42 @@ NEO4J_DATABASE=neo4j
 
 Enterprise alternative: set `NEO4J_ISOLATION_MODE=enterprise-databases` and point `NEO4J_URI` at one Neo4j Enterprise server. In that mode, `configService` derives `NEO4J_DATABASE` as `memoryapi_prod`, `memoryapi_dev`, or `memoryapi_test`.
 
-## Future AI Agent Guidance
+## Agent guidance
 
 See [docs/AI_AGENTS.md](docs/AI_AGENTS.md) for rules that new tests, evals, and scripts must follow.
 
 # Getting Started
 
-## Prerequisites
-- Node.js (v20+ recommended)
-- Docker (optional, for containerized deployment)
-- Qdrant server (local or remote)
-- LM Studio running locally with the required embedding model (e.g., `nomic-embed-text-v1.5`)
-- Neo4j (optional, if using graph features)
-- Todoist API token (optional, for reminder integration - get one from https://todoist.com/prefs/integrations)
+Use the Windows host for the API and Docker for the databases during development. Work in a fresh checkout to avoid replacing an existing dependency tree. Install Node.js with npm and Docker Compose, then run the following from the repository root.
 
-## Installation
-1. **Clone the repository:**
-   ```pwsh
-   git clone <repo-url>
-   cd MemoryApi
-   ```
-2. **Install dependencies:**
-   ```pwsh
-   npm install
-   ```
-3. **Configure environment variables:**
-   Create a `.env` file (defaults shown from the codebase). You can override as needed:
-   ```env
-   PORT=3000
-   QDRANT_URL=http://localhost:6333
-   EMBEDDING_MODEL=nomic-embed-text:v1.5
-   LLM_PROVIDER=ollama # Options: lmstudio, ollama, lmapi
-   LLM_MODEL=phi4
-   LLM_MODEL_CLASSIFICATION= # Optional; defaults to LLM_MODEL
-   LLM_MODEL_TAGGING=        # Optional; defaults to LLM_MODEL
-   LLM_MODEL_SUMMARY=        # Optional; defaults to LLM_MODEL
-   LLM_HOST=http://localhost:11434
-   PROMPT_TEMPLATE_BASE_PATH=./prompts
-   SQLITE_DB_PATH=./data/memory.db
-   NEO4J_ISOLATION_MODE=community-instances
-   NEO4J_PROD_URI=bolt://localhost:7687
-   NEO4J_DEV_URI=bolt://localhost:7688
-   NEO4J_TEST_URI=bolt://localhost:7689
-   NEO4J_URI=bolt://localhost:7688
-   NEO4J_DATABASE=neo4j
-   NEO4J_USER=neo4j
-   NEO4J_PASSWORD=password
-   TODOIST_TOKEN=your_todoist_api_token_here
-   ```
-   Notes:
-   - `SQLITE_DB_PATH` defaults to `./data/memory.db` relative to the project root if unspecified. You can provide an absolute path if desired.
-   - `TODOIST_TOKEN` is optional. If provided, memories categorized as "Reminder" will automatically create tasks in Todoist.
-   - `PROMPT_TEMPLATE_BASE_PATH` defaults to the local `prompts/` directory if unspecified.
-   - Graph features are optional; if Neo4j is unavailable, the API runs in a degraded mode for graph endpoints.
-4. **Start LM Studio:**
-   Ensure LM Studio is running and the embedding model is loaded.
+```pwsh
+npm ci
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm run databases:up
+npm run databases:ps
+```
 
-5. **Load seed memories from sample data:**
-   To bulk load the sample seed memories into your system, run the following command (passing the path to the JSON file):
-   ```pwsh
-   npx tsx src/scripts/loadSeedMemories.ts src/samples/seedMemories.json --report-format=html
-   ```
-   This will use the `SeedMemoryLoader` to import all memories from the specified JSON file (e.g., `src/samples/seedMemories.json`). You can specify the report format as `html` or `markdown` (default).
+Review [the environment template](.env.example) before starting the API. Select development, keep production writes disabled and check provider URLs, model names, Neo4j credentials and port. SQLite paths and Qdrant collections are derived from the environment. Prompts live in `src/prompts`. The reminder setting is `TODOIST_API_KEY`. Until its placeholder and test isolation are fixed, avoid real Reminder ingestion during setup.
 
-6. **Run feedback queries and get memory statistics:**
-   To run feedback queries and get statistics or search results, use:
-   ```pwsh
-   npx tsx src/scripts/memoryFeedback.ts src/samples/feedbackQueries.json --report-format=html
-   ```
-   You can pass a custom path to your feedback queries JSON file as the second argument. If omitted, it defaults to `src/samples/feedbackQueries.json`. You can also specify the report format as `html` or `markdown` (default).
+```pwsh
+npm run verify:data-isolation
+npm test -- --runInBand
+npm run dev
+```
 
-## Run the API (development):
-   ```pwsh
-   npm run dev
-   ```
-   Or use Docker:
-   ```pwsh
-   docker-compose up --build
-   ```
+### Verify readiness
+
+From another terminal, substitute the configured port (standalone default 3000). For HomeBase include the mount prefix.
+
+```pwsh
+$base = 'http://127.0.0.1:3000'
+Invoke-RestMethod "$base/api/status" | ConvertTo-Json
+Invoke-RestMethod "$base/api/status/model-provider" | Select-Object provider, providerConnected, active
+```
+
+Check the returned flags even when HTTP succeeds. Verify Qdrant collection existence, graph credentials and the configured inference endpoint independently. A graph count measures relationships. SQL and vector counts measure different populations.
+
+**Separate API container** — [development Compose](docker-compose.yml) mounts source and runs the dev command. Its default published port is 17107 unless overridden. It can publish on all host interfaces. Inside the container, localhost refers to the container itself. Use a private shared Docker network with service addresses or run the API on the host with the loopback database stack. Avoid opening the database ports on the LAN. The compiled start and standalone image currently have [packaging issues](docs/evaluation/2026-12-11-project-audit.md).
 
 ## Raycast Extension - Add Memory
 The project includes a **Raycast extension** that allows you to quickly add memories to the review queue directly from your command bar, without switching to a browser or terminal.
@@ -269,29 +215,8 @@ The project includes a **Raycast extension** that allows you to quickly add memo
 -   **Error Handling:** Clear error messages if the API is unavailable or the request fails.
 
 ### Installation & Usage
-1.  **Install dependencies** in the Raycast extension directory:
-    ```pwsh
-   cd raycast/add-memory
-    npm install
-    ```
-2.  **Start the Memory API server** (the extension connects to `http://localhost:3000`):
-    ```pwsh
-    npm run dev
-    ```
-3.  **Run the Raycast extension** in development mode:
-    ```pwsh
-    npm run dev
-    ```
-4.  **Open Raycast** and search for "Add Memory".
-5.  **Enter your memory** in the argument field and press Enter.
-6.  **Review the results** showing the generated ID, category, description, and tags.
-7.  **Use keyboard shortcuts:**
-    -   `Cmd+R`: Reload/retry the request
-    -   `Cmd+C`: Copy the full JSON response
-    -   `Cmd+Shift+C`: Copy the memory ID
-    -   `Cmd+Shift+M`: Copy the memory content
 
-The memory will be added to the review queue where you can further refine it using the web frontend before committing it to the vector database.
+Start the API from the repository root. Check the destination before submitting any text. The [add extension](raycast/add-memory/src/add-memory.tsx) reads `MEMORY_URL` as the complete review queue endpoint and defaults to a hardcoded LAN address. The [search extension](raycast/search-memories/src/search-memories.tsx) uses localhost port 3000. From the selected extension directory install its dependencies and run `npm run dev` in a separate terminal.
 
 ## Memory Review Frontend
 The project includes a web-based frontend for reviewing memories before they are committed to the vector database. This allows you to inspect and modify the automatically generated summaries, categories, and tags.
@@ -301,6 +226,7 @@ The project includes a web-based frontend for reviewing memories before they are
     ```
     http://localhost:3000/
     ```
+    Substitute your configured port. Verify saved changes before approval and leave the seed option off for personal memories.
 3.  **Use the interface** to:
     -   View memories currently in the review queue.
     -   Edit the content, description, category, or tags.
@@ -336,44 +262,16 @@ The project includes a web-based frontend for reviewing memories before they are
 - `GET /api/status/graph`: Graph DB status and count.
 
 ## Run the MCP Server
-The project provides a Model Context Protocol (MCP) server so VS Code (or any MCP-compatible client) can call a tool that performs semantic memory search plus summarization/clustering.
 
-1. Install dependencies (if not already):
-   ```pwsh
-   npm install
-   ```
-2. Start LM Studio with the embedding + inference models defined in your `.env`.
-3. Launch the MCP server:
-   ```pwsh
-   npm run mcp
-   ```
-4. In VS Code, use an MCP-capable extension/client and register this server via a command that starts the process (`npm run mcp`). The tools exposed are:
-   - `search_memories` — accepts:
-   - `query` (required)
-   - `category` (optional enum of categories)
-   - `limit`, `scoreThreshold`
-   - `strategy`: `linear` | `cluster-category` | `cluster-tag` | `hybrid`
-   - `format`: `narrative` | `bullets` | `both`
-   - `add_memory` — accepts:
-      - `Content` (required): Full memory content to store. This queues the memory in the review workflow and returns the queued item ID.
+The [MCP server](src/app/memoryMcpServer.ts) runs as a separate stdio process with its own backend initialization. Run `npm run mcp` for development. A stdio client must launch its own process from this project root. There is no HTTP MCP route in the current build. Startup and diagnostic output can interfere with stdio framing. Verify initialization and tool discovery before relying on it.
 
-`search_memories` returns a JSON payload containing `topMemories`, optional `aggregateNarrative`, `aggregateBullets`, and any `clusterSummaries` depending on strategy, mirroring the REST endpoint `POST /api/memories/search-and-summarize`.
+| Current tool | Behavior |
+| --- | --- |
+| `search_memories` | Takes the search-and-summarize options above. Returns full hits and generated context. Use small limits. |
+| `add_memory` | Accepts `Content` and returns a queue ID. Approval is still required. |
+| `list_all_memories` | Administrative bulk read that can include unapproved records. Keep unavailable to ordinary agents. |
 
-## Example Usage
-See [src/app/qdrantAPI.ts](src/app/qdrantAPI.ts) for example usage and implementation details. When adding a memory, you may omit `Description`, `Category`, or `Tags`—the system will generate them automatically if missing.
-
-# Dependencies
-Install runtime dependencies:
-
-```sh
-npm install @qdrant/js-client-rest express @lmstudio/sdk dotenv neo4j-driver @modelcontextprotocol/sdk zod @types/express
-```
-
-Install development dependencies:
-
-```sh
-npm install -D typescript ts-node-dev nodemon
-```
+The [Hermes pilot](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md) proposes a new tool surface alongside OpenViking. Those configuration examples depend on future implementation.
 
 ## HTTP File Testing in VS Code
 To easily test API endpoints using the provided `.http` files (such as `src/samples/memoryApiTest.http`), install the **REST Client** extension for VS Code:
@@ -384,36 +282,13 @@ To easily test API endpoints using the provided `.http` files (such as `src/samp
 This is useful for quickly verifying your API endpoints during development.
 
 
-## Tag & Category Evaluation
-A reports are generated to evaluate the performance of the auto-tagging and auto-categorization features. This allows different models, providers, and prompts to be benchmarked. The results are output as detailed markdown reports in the `reports/` directory.
+## Tag and category evaluation
 
-To evaluate the performance of the auto-tagging functionality, use the provided evaluation script:
-```pwsh
-npx tsx src/scripts/evaluateTagging.ts --model=phi-4 --provider=lmstudio
-```
+Use `npm run eval:tagging` and `npm run eval:category` with their configured models. These scripts select test storage. See the [prompt findings](docs/evaluation/prompt-refinement-findings.md) for known benchmark limitations.
 
-To evaluate the performance of the auto-categorization functionality, use the provided evaluation script:
-```pwsh
-npx tsx src/scripts/evaluateCategorization.ts --model=phi-4 --provider=lmstudio
-```
+## Reports and privacy
 
-*Supported Providers:*
-- `lmstudio`
-- `ollama`
-- `lmapi`
-
-## Report Generation
-The system generates detailed reports for various operations (ingestion, feedback, evaluation). By default, reports are generated in Markdown format. You can switch to HTML format by using the `--report-format=html` flag with the supported scripts.
-
-Supported scripts:
-- `src/scripts/loadSeedMemories.ts`
-- `src/scripts/memoryFeedback.ts`
-- `src/scripts/evaluateSemanticQueries.ts`
-
-Example:
-```pwsh
-npx tsx src/scripts/memoryFeedback.ts --report-format=html
-```
+Search aggregation can write Markdown reports, search history and diagnostic logs containing personal text. Keep them out of shared artifacts. Use synthetic test fixtures for evaluation.
 
 ### Extending the Project
 - Add new categories or metadata fields in the `MemoryCategory` enum and `Memory` interface.
