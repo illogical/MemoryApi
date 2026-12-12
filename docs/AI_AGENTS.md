@@ -17,9 +17,9 @@ MemoryAPI has three data environments: `production`, `development`, and `test`.
 The rules below are requirements. See the [project audit](evaluation/2026-12-11-project-audit.md) for paths that still violate them.
 
 - The review service uses `New`. Do not run the status migration independently of a compatible queue reader and writer. Verify pending records remain reviewable before and after migration.
-- SQL module import can open a database and run schema changes. For read-only audits, use a read-only connection without importing the application stores. Verify targets before initialization.
-- Guard migrations and example scripts before use. A production seed command currently supplies its own opt-in. Never invoke it in automation.
-- Keep reminder delivery mocked or disabled for test and seed work. The configured placeholder can still trigger an outbound request.
+- SQL initialization can apply transactional schema upgrades. For read-only audits, use a separate read-only connection and verify the target before opening it.
+- Guard migrations and example scripts before use. Production seeding requires an independent operator opt-in. Never invoke it in automation.
+- Keep reminder delivery mocked or disabled in tests. Indexing and seed replay leave delivery to a separate workflow.
 - Treat the isolation verifier as a configuration check. Verify live test targets separately without resets.
 
 ## Memory Status Rules

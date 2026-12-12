@@ -4,15 +4,14 @@ import { SqlService, sqlService } from './sqlService';
 import { Memory, MemoryWithId } from '../models/memory';
 import { MemoryCategory } from '../models/memoryCategory';
 import { LoggingService } from './loggingService';
-import { ReminderService } from './reminderService';
 import { config } from './configService';
+import { getCurrentEnvironment } from './memoryEnvironmentService';
 
 export class RAGOrchestrator {
     private vectorService: VectorService;
     private graphService: GraphService;
     private sqlService: SqlService;
     private loggingService: LoggingService;
-    private reminderService: ReminderService;
 
     constructor(loggingService: LoggingService) {
         this.loggingService = loggingService;
@@ -21,7 +20,6 @@ export class RAGOrchestrator {
         this.vectorService = new VectorService(config.QDRANT_URL, config.QDRANT_COLLECTION_NAME, this.loggingService);
         this.graphService = new GraphService(config.NEO4J_URI, config.NEO4J_USER, config.NEO4J_PASSWORD, config.NEO4J_DATABASE);
         this.sqlService = sqlService;
-        this.reminderService = new ReminderService(config.TODOIST_API_KEY, this.loggingService);
     }
 
     async dispose(): Promise<void> {
@@ -33,6 +31,8 @@ export class RAGOrchestrator {
 
     async initialize(): Promise<void> {
         this.loggingService.log('[RAGOrchestrator] Initializing services...');
+        await this.sqlService.waitUntilReady();
+        if (getCurrentEnvironment() === 'production' && !config.MEMORY_ALLOW_PRODUCTION_WRITES) return;
         await Promise.all([
             this.vectorService.initializeCollection(),
             this.graphService.initializeSchema()
@@ -51,13 +51,6 @@ export class RAGOrchestrator {
         ]);
 
         this.loggingService.debug(`[RAGOrchestrator.addMemory] Memory ${id} added to Vector & Graph stores successfully.`);
-        
-        // If memory is a reminder, create a task in Todoist
-        if (memory.Category === MemoryCategory.REMINDER) {
-            this.loggingService.info(`[RAGOrchestrator.addMemory] Memory is a Reminder, creating Todoist task`);
-            await this.reminderService.createTask(memory);
-        }
-
         return id;
     }
 

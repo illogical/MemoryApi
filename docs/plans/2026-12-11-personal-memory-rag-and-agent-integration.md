@@ -1,5 +1,7 @@
 # Personal memory for Hermes and AI coding agents
 
+**Implementing this roadmap?** Start with the [coding assistant handoff](./2026-12-11-memoryapi-implementation-handoff.md) for ordered tasks, prerequisite reading, regression cases and verification commands.
+
 **2026-12-11 · Proposed implementation roadmap · Source review at `444ffe5`**
 
 **Read the [project audit](../evaluation/2026-12-11-project-audit.md) first.** It distinguishes reproduced failures, static findings and unmeasured outcomes. The audit precedes implementation. Do not start a production migration or connect real agent clients from this plan alone.

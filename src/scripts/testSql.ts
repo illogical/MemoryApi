@@ -6,6 +6,7 @@ async function testSqlService() {
     const sqlService = new SqlService();
 
     try {
+        await sqlService.waitUntilReady();
         console.log("Testing SqlService...");
 
         // 1. Add Memory

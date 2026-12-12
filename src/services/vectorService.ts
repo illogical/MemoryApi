@@ -122,17 +122,18 @@ export class VectorService {
             }
             : undefined;
 
-        const response = await this.client.search(this.collectionName, {
-            vector: queryEmbedding,
+        const response = await this.client.query(this.collectionName, {
+            query: queryEmbedding,
             limit,
             filter,
-            with_payload: true
+            with_payload: true,
+            with_vector: false
         });
 
-        return response.map(result => ({
-            id: result.id.toString(),
+        return response.points.map(result => ({
             ...(result.payload as unknown as Memory),
-            score: result.score as number | undefined
+            id: result.id.toString(),
+            score: result.score
         }));
     }
 

@@ -90,6 +90,7 @@ describe('createMemoryApiAdapter', () => {
             expect(reconfigureMock).toHaveBeenCalledWith({
                 SQLITE_DB_PATH: path.join(options.dataPath, 'memory.db'),
                 PROMPT_TEMPLATE_BASE_PATH: path.join(options.repositoryRoot, 'src', 'prompts'),
+                TAGS_FILE_PATH: path.join(options.repositoryRoot, 'src', 'samples', 'allTags.json'),
                 LLM_HOST: 'http://127.0.0.1:17106/lmapi',
             });
             expect(buildRouterMock).toHaveBeenCalled();

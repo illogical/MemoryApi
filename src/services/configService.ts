@@ -55,6 +55,7 @@ export interface ConfigValues {
     TAGS_FILE_PATH: string;
     PORT: number;
     TODOIST_API_KEY: string;
+    ENABLE_REMINDER_DELIVERY: boolean;
     AGGREGATION_MAX_MEMORIES: number;
     AGGREGATION_MAX_CLUSTERS: number;
     AGGREGATION_MAX_MEMORIES_PER_CLUSTER: number;
@@ -104,7 +105,8 @@ class Config implements ConfigValues {
     public SQLITE_DB_PATH: string = path.join(process.cwd(), 'data', 'dev', 'memory.db');
     public TAGS_FILE_PATH: string = path.join(process.cwd(), 'src', 'samples', 'allTags.json');
     public PORT: number = 3000;
-    public TODOIST_API_KEY: string = 'your_todoist_api_token_here';
+    public TODOIST_API_KEY: string = '';
+    public ENABLE_REMINDER_DELIVERY: boolean = false;
 
     // Aggregation pipeline tuning
     public AGGREGATION_MAX_MEMORIES: number = 25;

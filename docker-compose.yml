@@ -1,7 +1,9 @@
 version: '3.8'
 services:
   api:
-    build: .
+    build:
+      context: .
+      target: build
     ports:
       - "${PORT:-17107}:${PORT:-17107}"
     extra_hosts:

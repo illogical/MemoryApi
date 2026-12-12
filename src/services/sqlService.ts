@@ -2,10 +2,13 @@ import sqlite3 from 'sqlite3';
 import fs from 'fs';
 import path from 'path';
 import { config, Config } from './configService';
-import { assertCanWriteMemory } from './memoryEnvironmentService';
+import {
+    assertCanWriteMemory,
+    assertCanWriteMemoryForEnvironment,
+    parseMemoryDataEnvironment,
+} from './memoryEnvironmentService';
 
-// Enable verbose logging
-sqlite3.verbose();
+const SCHEMA_VERSION = 1;
 
 export interface Memory {
     content: string;
@@ -34,53 +37,63 @@ export interface MemoryPopulationValidationResult {
 
 export class SqlService {
     private db!: sqlite3.Database;
-    private initializationPromise: Promise<void>;
+    private initializationPromise?: Promise<void>;
     private isClosed: boolean = true;
 
-    private _dbPath: string = config.SQLITE_DB_PATH;
-
-    constructor(cfg: Config = config, db?: sqlite3.Database) {
-        this._dbPath = cfg.SQLITE_DB_PATH;
-        this.initializationPromise = Promise.resolve();
+    constructor(private readonly cfg: Config = config, db?: sqlite3.Database) {
         if (db) {
             this.db = db;
             this.isClosed = false;
-            this.enableForeignKeys();
-            this.initializationPromise = this.initializeSchema().catch(err => {
-                console.error('Error initializing schema:', err);
-                throw err;
-            });
-        } else {
-            this.openConnection(this._dbPath);
         }
     }
 
-    private openConnection(dbPath: string): void {
-        if (dbPath !== ':memory:') {
+    private async openConnection(): Promise<void> {
+        const dbPath = this.cfg.SQLITE_DB_PATH;
+        const env = parseMemoryDataEnvironment(this.cfg.MEMORY_DATA_ENV);
+        const canCreate = env !== 'production' || this.cfg.MEMORY_ALLOW_PRODUCTION_WRITES;
+        if (canCreate && dbPath !== ':memory:') {
             fs.mkdirSync(path.dirname(dbPath), { recursive: true });
         }
-        this.db = new sqlite3.Database(dbPath, (err) => {
-            if (err) {
-                console.error('Error opening database:', err.message);
-            } else {
-                console.log('Connected to the SQLite database.');
-            }
+        const mode = canCreate ? sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE : sqlite3.OPEN_READONLY;
+        await new Promise<void>((resolve, reject) => {
+            this.db = new sqlite3.Database(dbPath, mode, error => error ? reject(error) : resolve());
         });
         this.isClosed = false;
-        this.enableForeignKeys();
-        this.initializationPromise = this.initializeSchema().catch(err => {
-            console.error('Error initializing schema:', err);
-            throw err;
-        });
     }
 
-    private enableForeignKeys() {
-        this.db.run('PRAGMA foreign_keys = ON;', (err) => {
-            if (err) console.error('Error enabling foreign keys:', err.message);
-        });
+    private async connectAndMigrate(): Promise<void> {
+        if (this.isClosed) await this.openConnection();
+        this.db.configure('busyTimeout', 5000);
+        await this.runRaw('PRAGMA foreign_keys = ON');
+        if (await this.schemaIsCurrent()) return;
+
+        assertCanWriteMemoryForEnvironment(
+            'SqlService.migrateSchema',
+            parseMemoryDataEnvironment(this.cfg.MEMORY_DATA_ENV),
+            this.cfg.MEMORY_ALLOW_PRODUCTION_WRITES,
+        );
+        await this.runRaw('BEGIN IMMEDIATE');
+        try {
+            // Another process may have migrated while this connection waited for the lock.
+            if (!(await this.schemaIsCurrent())) {
+                await this.migrateToVersionOne();
+                await this.runRaw(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+            }
+            await this.runRaw('COMMIT');
+        } catch (error) {
+            await this.runRaw('ROLLBACK');
+            throw error;
+        }
     }
 
-    private async initializeSchema(): Promise<void> {
+    private async schemaIsCurrent(): Promise<boolean> {
+        const version = (await this.getRaw<{ user_version: number }>('PRAGMA user_version'))?.user_version;
+        if (version === 0) return false;
+        if (version === SCHEMA_VERSION) return true;
+        throw new Error(`Unsupported MemoryApi SQLite schema version: ${version}`);
+    }
+
+    private async migrateToVersionOne(): Promise<void> {
         await this.runRaw(`CREATE TABLE IF NOT EXISTS Memories (
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             Content TEXT NOT NULL,
@@ -96,26 +109,11 @@ export class SqlService {
             Tools TEXT,
             Projects TEXT
         )`);
-        // Migrations: add new columns if they don't exist (for existing DBs)
-        const newColumns: { name: string; def: string }[] = [
-            { name: 'IngestionBatchId', def: 'TEXT' },
-            { name: 'UserReviewed', def: 'TEXT' },
-            { name: 'Tools', def: 'TEXT' },
-            { name: 'Projects', def: 'TEXT' },
-        ];
-        for (const col of newColumns) {
-            try {
-                await this.runRaw(`ALTER TABLE Memories ADD COLUMN ${col.name} ${col.def}`);
-            } catch {
-                // Column already exists — ignore
-            }
-        }
-        // Drop legacy columns
-        for (const col of ['SourceType', 'Durability', 'Dataset', 'Topics']) {
-            try {
-                await this.runRaw(`ALTER TABLE Memories DROP COLUMN ${col}`);
-            } catch {
-                // Column doesn't exist — ignore
+        const columns = new Set((await this.allRaw<{ name: string }>('PRAGMA table_info(Memories)'))
+            .map(column => column.name.toLowerCase()));
+        for (const column of ['IngestionBatchId', 'UserReviewed', 'Tools', 'Projects']) {
+            if (!columns.has(column.toLowerCase())) {
+                await this.runRaw(`ALTER TABLE Memories ADD COLUMN ${column} TEXT`);
             }
         }
         await this.runRaw(`CREATE TABLE IF NOT EXISTS MemoryDatabaseRelations (
@@ -161,20 +159,19 @@ export class SqlService {
     }
 
     public async waitUntilReady(): Promise<void> {
+        this.initializationPromise ??= this.connectAndMigrate();
         await this.initializationPromise;
     }
 
     public async reconnect(): Promise<void> {
         await this.close();
-        this.openConnection(this._dbPath);
         await this.waitUntilReady();
     }
 
     private async ensureReady(): Promise<void> {
-        if (this.isClosed) {
-            throw new Error('SQLite connection is closed');
-        }
+        if (!this.initializationPromise) throw new Error('SQLite is not initialized');
         await this.initializationPromise;
+        if (this.isClosed) throw new Error('SQLite connection is closed');
     }
 
     // Helper to wrap db.run in a promise during initialization
@@ -513,7 +510,9 @@ export class SqlService {
     }
 
     public async close(): Promise<void> {
+        await this.initializationPromise?.catch(() => undefined);
         if (this.isClosed) {
+            this.initializationPromise = undefined;
             return;
         }
 
@@ -529,6 +528,7 @@ export class SqlService {
         });
 
         this.isClosed = true;
+        this.initializationPromise = undefined;
     }
 }
 

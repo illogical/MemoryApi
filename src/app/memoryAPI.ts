@@ -4,12 +4,10 @@ import { sqlService } from '../services/sqlService';
 import { MemoryCategory } from '../models/memoryCategory';
 import { Memory } from '../models/memory';
 import { logger } from '../utils/logger';
-import path from 'path';
-import { SeedMemoryLoader } from '../services/seedMemoryLoader';
+import { parsePositiveId } from '../utils/parsePositiveId';
 
 // Memory system instance (shared)
 const memorySystem = new MemoryRAGSystem();
-const seedMemoryLoader = new SeedMemoryLoader();
 
 
 // Initialization function to be called by the main entrypoint
@@ -243,7 +241,10 @@ memoryRouter.get('/memories/suggested-tags', async (req: Request, res: Response)
 // DELETE /api/memories/suggested-tags/:id - Dismiss a suggested tag
 memoryRouter.delete('/memories/suggested-tags/:id', async (req: Request, res: Response) => {
     try {
-        const id = parseInt(req.params.id);
+        const id = parsePositiveId(req.params.id);
+        if (id === undefined) {
+            return res.status(400).json({ error: 'Invalid tag suggestion ID' });
+        }
         await memorySystem.getSqlService().dismissTagSuggestion(id);
         res.json({ message: 'Tag suggestion dismissed' });
     } catch (error) {
@@ -289,34 +290,6 @@ memoryRouter.post('/memories/search-and-summarize', async (req: Request, res: Re
     }
 });
 
-// POST /api/seeds/memories - Append a memory to seedMemories.json
-memoryRouter.post('/seeds/memories', async (req: Request, res: Response) => {
-    try {
-        const { content, description, category, tags } = req.body;
-
-        // Validate required fields
-        if (!content) {
-            return res.status(400).json({ error: 'Content is required' });
-        }
-
-        // Construct seed memory object
-        const seedMemory = {
-            content,
-            description: description || '',
-            category: category || 'Note',
-            tags: Array.isArray(tags) ? tags : []
-        };
-
-        const seedFilePath = path.join(__dirname, '..', 'samples', 'seedMemories.json');
-        await seedMemoryLoader.appendSeedMemory(seedMemory, seedFilePath);
-
-        logger.info(`Memory added to seedMemories.json: ${content.substring(0, 50)}...`);
-        res.status(201).json({ message: 'Memory added to seed data successfully' });
-    } catch (error) {
-        logger.error(`Error adding memory to seed data: ${error}`);
-        res.status(500).json({ error: 'Failed to add memory to seed data' });
-    }
-});
 // GET /api/admin/memories — list all memories with optional filters
 memoryRouter.get('/admin/memories', async (req: Request, res: Response) => {
     try {

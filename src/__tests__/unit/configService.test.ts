@@ -166,7 +166,11 @@ describe('Config — data isolation targets', () => {
     });
 
     test('derives production storage targets from MEMORY_DATA_ENV for Neo4j Community instances', () => {
-        withEnvVar('MEMORY_DATA_ENV', 'production', () => {
+        withEnvVars({
+            MEMORY_DATA_ENV: 'production',
+            NEO4J_ISOLATION_MODE: 'community-instances',
+            NEO4J_PROD_URI: undefined
+        }, () => {
             const cfg = new Config();
             expect(cfg.SQLITE_DB_PATH.replace(/\\/g, '/')).toMatch(/data\/prod\/memory\.db$/);
             expect(cfg.QDRANT_COLLECTION_NAME).toBe('memoryapi_prod_memories');

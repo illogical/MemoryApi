@@ -6,9 +6,6 @@ import {
     describeMemoryStorageTargets,
     getCurrentEnvironment
 } from '../services/memoryEnvironmentService';
-import { MemoryRAGSystem } from '../services/memoryRAGSystem';
-import { GraphService } from '../services/graphService';
-import { sqlService } from '../services/sqlService';
 
 /**
  * Wipes all three stores (SQLite, Qdrant, Neo4j) for the current non-production environment.
@@ -22,12 +19,13 @@ import { sqlService } from '../services/sqlService';
 async function main(): Promise<void> {
     const env = getCurrentEnvironment();
     assertNotProduction('resetEnvironment');
+    const { MemoryRAGSystem } = await import('../services/memoryRAGSystem.js');
+    const { GraphService } = await import('../services/graphService.js');
+    const { sqlService } = await import('../services/sqlService.js');
 
     const startTime = Date.now();
     console.log(`=== Reset ${env} Environment ===`);
     console.log(`Storage targets: ${describeMemoryStorageTargets()}\n`);
-
-    await sqlService.waitUntilReady();
 
     // Clear Qdrant
     const ragSystem = new MemoryRAGSystem();

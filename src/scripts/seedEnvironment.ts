@@ -1,15 +1,13 @@
-import { config } from '../services/configService';
 import {
     assertCanWriteMemory,
-    assertNotProduction,
     describeMemoryStorageTargets,
     getCurrentEnvironment
 } from '../services/memoryEnvironmentService';
-import { MemoryRAGSystem } from '../services/memoryRAGSystem';
 import { SeedMemoryLoader } from '../services/seedMemoryLoader';
 import { MemoryStatus } from '../models/memoryStatus';
 import path from 'path';
 import fs from 'fs';
+import { pathToFileURL } from 'node:url';
 
 const SEED_FILE   = path.join(process.cwd(), 'src', 'samples', 'seedMemories.json');
 const SAMPLE_FILE = path.join(process.cwd(), 'src', 'samples', 'sampleMemories.json');
@@ -22,42 +20,49 @@ const SAMPLE_FILE = path.join(process.cwd(), 'src', 'samples', 'sampleMemories.j
  *   development → seedMemories.json (stored) + sampleMemories.json (draft)
  *   test        → seedMemories.json (stored) + sampleMemories.json (draft)
  */
-async function run(): Promise<void> {
+export async function runSeedEnvironment(): Promise<number> {
+    assertCanWriteMemory('seedEnvironment');
     const env = getCurrentEnvironment();
     console.log(`[seedEnvironment] env=${env}`);
     console.log(`[seedEnvironment] Storage targets: ${describeMemoryStorageTargets()}`);
 
     if (env === 'production') {
-        assertCanWriteMemory('seedEnvironment');
         console.log('[seedEnvironment] Production seed: loading seedMemories.json only (status=stored).');
     }
 
-    const ragSystem = new MemoryRAGSystem();
-    const loader = new SeedMemoryLoader();
-
-    await ragSystem.initialize();
-
-    // All environments seed from seedMemories.json with status=stored
     if (!fs.existsSync(SEED_FILE)) {
         throw new Error(`Seed file not found: ${SEED_FILE}`);
     }
-    console.log(`[seedEnvironment] Seeding from seedMemories.json (status=stored)...`);
-    await loader.loadSeedMemoriesToDatabases(SEED_FILE, ragSystem, { defaultStatus: MemoryStatus.Stored });
-
-    // Non-production environments also seed from sampleMemories.json with status=draft
-    if (env !== 'production') {
-        if (!fs.existsSync(SAMPLE_FILE)) {
-            console.warn(`[seedEnvironment] Sample file not found: ${SAMPLE_FILE}. Skipping.`);
-        } else {
-            console.log(`[seedEnvironment] Seeding from sampleMemories.json (status=draft)...`);
-            await loader.loadSeedMemoriesToDatabases(SAMPLE_FILE, ragSystem, { defaultStatus: MemoryStatus.Draft });
-        }
+    const sources = [{ file: SEED_FILE, status: MemoryStatus.Stored }];
+    if (env !== 'production' && fs.existsSync(SAMPLE_FILE)) {
+        sources.push({ file: SAMPLE_FILE, status: MemoryStatus.Draft });
     }
 
-    console.log('[seedEnvironment] Done.');
+    const { MemoryRAGSystem } = await import('../services/memoryRAGSystem.js');
+    const ragSystem = new MemoryRAGSystem();
+    const loader = new SeedMemoryLoader();
+    let loadedCount = 0;
+    let failedCount = 0;
+    try {
+        await ragSystem.initialize();
+        for (const { file, status } of sources) {
+            const result = await loader.loadSeedMemoriesToDatabases(file, ragSystem, { defaultStatus: status });
+            loadedCount += result.loadedCount;
+            failedCount += result.failedCount;
+        }
+    } finally {
+        await ragSystem.dispose();
+    }
+
+    console.log(`[seedEnvironment] Loaded: ${loadedCount}. Failed: ${failedCount}.`);
+    return failedCount > 0 ? 1 : 0;
 }
 
-run().catch((err) => {
-    console.error('[seedEnvironment] Error:', err);
-    process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    runSeedEnvironment().then(code => {
+        process.exitCode = code;
+    }).catch(error => {
+        console.error('[seedEnvironment] Error:', error);
+        process.exitCode = 1;
+    });
+}

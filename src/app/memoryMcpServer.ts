@@ -1,6 +1,5 @@
 import { ReviewMemoriesService } from '../services/reviewMemoriesService';
 import { MemoryRAGSystem } from '../services/memoryRAGSystem';
-import { SqlService } from '../services/sqlService';
 import { MemoryCategory } from '../models/memoryCategory';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -13,7 +12,7 @@ const logger = new LoggingService();
 
 // Instantiate underlying memory system (same core used by REST API)
 const memorySystem = new MemoryRAGSystem();
-const sqlService = new SqlService();
+const sqlService = memorySystem.getSqlService();
 
 // Create MCP server using modern API
 const server = new McpServer({

@@ -1,10 +1,12 @@
 import sqlite3 from 'sqlite3';
 import { config } from '../services/configService';
+import { assertNotProduction } from '../services/memoryEnvironmentService';
 import fs from 'fs';
 
 sqlite3.verbose();
 
 async function migrateStatuses(): Promise<void> {
+    assertNotProduction('migrateMemoryStatuses');
     const dbPath = config.SQLITE_DB_PATH;
     console.log(`[migrateMemoryStatuses] Migrating statuses in: ${dbPath}`);
 

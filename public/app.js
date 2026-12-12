@@ -346,19 +346,6 @@ document.addEventListener('DOMContentLoaded', () => {
         tagsGroup.appendChild(tagsContainer);
         tagsGroup.appendChild(tagInputWrapper);
 
-        // Seed data checkbox (now inline with actions)
-        const checkboxContainer = document.createElement('div');
-        checkboxContainer.className = 'memory-seed-checkbox';
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.id = `seed-checkbox-${item.id}`;
-        checkbox.checked = false;
-        const checkboxLabel = document.createElement('label');
-        checkboxLabel.htmlFor = `seed-checkbox-${item.id}`;
-        checkboxLabel.textContent = 'Save to seed';
-        checkboxContainer.appendChild(checkbox);
-        checkboxContainer.appendChild(checkboxLabel);
-
         // Actions
         const actions = document.createElement('div');
         actions.className = 'actions';
@@ -373,8 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 Category: catSelect.value,
                 Tags: currentTags
             };
-            const saveToSeed = checkbox.checked;
-            saveAndOptionallyCommit(item.id, memoryData, saveToSeed, false);
+            saveMemory(item.id, memoryData, false);
         };
 
         const commitBtn = document.createElement('button');
@@ -398,9 +384,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 Category: catSelect.value,
                 Tags: currentTags
             };
-            const saveToSeed = checkbox.checked;
             // Auto-save before commit to ensure latest state is used
-            await saveAndOptionallyCommit(item.id, memoryData, saveToSeed, false);
+            await saveMemory(item.id, memoryData, false);
             commitMemory(item.id);
         };
 
@@ -409,7 +394,6 @@ document.addEventListener('DOMContentLoaded', () => {
         deleteBtn.textContent = 'Delete';
         deleteBtn.onclick = () => deleteMemory(item.id);
 
-        actions.appendChild(checkboxContainer);
         actions.appendChild(deleteBtn);
         actions.appendChild(saveBtn);
         actions.appendChild(commitBtn);
@@ -531,7 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    async function saveAndOptionallyCommit(id, data, saveToSeed = false, showAlert = true) {
+    async function saveMemory(id, data, showAlert = true) {
         try {
             // Save to review queue
             const res = await fetch(`api/review/queue/${id}`, {
@@ -545,29 +529,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return false;
             }
 
-            if (!saveToSeed) {
-                if(showAlert) {
-                    showNotification('Memory updated successfully!', 'success');
-                }
-                return true;
-            }
-
-            // Save to seed data
-            try {
-                const seedSuccess = await addSeedMemory(data);
-
-                if (!seedSuccess) {
-                    showNotification('Memory saved to review queue, but failed to save to seed data.', 'error');
-                    return true; // Review queue save succeeded
-                }
-
-                if (showAlert) {
-                    showNotification('Memory saved and added to seed data!', 'success');
-                }
-            } catch (err) {
-                console.error('Error saving to seed data:', err);
-                showNotification('Memory saved to review queue, but seed save failed.', 'error');
-                // Review queue save succeeded
+            if (showAlert) {
+                showNotification('Memory updated successfully!', 'success');
             }
 
             return true;
@@ -579,26 +542,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-    async function addSeedMemory(data)
-    {
-        const seedRes = await fetch('api/seeds/memories', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        content: data.Content,
-                        description: data.Description,
-                        category: data.Category,
-                        tags: data.Tags
-                    })
-                });
-
-        return seedRes.ok;
-    }
-    
-
     function showNotification(message, type = 'success') {
         const notification = document.createElement('div');
-        notification.className = `seed-notification ${type === 'error' ? 'error' : ''}`;
+        notification.className = `save-notification ${type === 'error' ? 'error' : ''}`;
         notification.textContent = message;
         document.body.appendChild(notification);
 
@@ -606,11 +552,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             notification.remove();
         }, 3000);
-    }
-
-    async function saveMemory(id, data, showAlert = true) {
-        // Legacy function for backwards compatibility
-        return saveAndOptionallyCommit(id, data, false, showAlert);
     }
 
     async function commitMemory(id) {

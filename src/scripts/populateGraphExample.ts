@@ -1,10 +1,12 @@
-import { GraphService } from '../services/graphService';
 import { MemoryCategory } from '../models/memoryCategory';
 import { config } from '../services/configService';
+import { assertNotProduction } from '../services/memoryEnvironmentService';
 import fs from 'fs';
 import path from 'path';
 
 async function main() {
+    assertNotProduction('populateGraphExample');
+    const { GraphService } = await import('../services/graphService.js');
     console.log(`Connecting to Neo4j at ${config.NEO4J_URI}...`);
     const graphService = new GraphService(config.NEO4J_URI, config.NEO4J_USER, config.NEO4J_PASSWORD, config.NEO4J_DATABASE);
 
@@ -51,10 +53,13 @@ async function main() {
 
     } catch (error) {
         console.error('Population failed:', error);
-        process.exit(1);
+        process.exitCode = 1;
     } finally {
         await graphService.close();
     }
 }
 
-main();
+main().catch(error => {
+    console.error('Population failed:', error);
+    process.exitCode = 1;
+});

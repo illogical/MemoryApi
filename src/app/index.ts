@@ -1,8 +1,5 @@
-import express, { Router } from 'express';
-import path from 'path';
-import { pathToFileURL } from 'url';
+import { Router } from 'express';
 import { memoryRouter, initializeMemorySystem, memorySystem } from './memoryAPI';
-import { config } from '../services/configService';
 import { reviewRouter } from './reviewAPI';
 
 /**
@@ -68,22 +65,4 @@ export async function getHealth(): Promise<HealthSummary> {
         return { ready: false, summary: `Unreachable: ${failed.join(', ')}` };
     }
     return { ready: true, summary: 'Inference, vector, graph, and SQL services reachable' };
-}
-
-const isMain = process.argv[1] !== undefined
-    && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (isMain) {
-    (async () => {
-        const app = express();
-        app.use(express.json());
-        app.use(express.static(path.join(process.cwd(), 'public')));
-        app.use(buildRouter());
-
-        await initialize();
-
-        app.listen(config.PORT, () => {
-            console.log(`Server running on port ${config.PORT}`);
-        });
-    })();
 }

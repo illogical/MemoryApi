@@ -15,7 +15,7 @@ MemoryAPI is a personal memory service for retrieving preferences, project decis
 | Inference | LM Studio, Ollama or LMApi for enrichment and summarization. Verify the embedding model separately. |
 | MCP | Local stdio tools for search, review proposals and bulk listing. Authenticated HTTP, compact recall and the Hermes pilot are planned. |
 
-Keep the API behind a trusted local boundary. The standalone router includes administration, direct write and seed endpoints without built-in client authentication. The review queue alone cannot enforce approved-only retrieval yet. Do not expose this router directly to agent clients or publish it to the internet.
+Keep the API behind a trusted local boundary. The standalone router includes administration and direct write endpoints without built-in client authentication. The review queue alone cannot enforce approved-only retrieval yet. Do not expose this router directly to agent clients or publish it to the internet.
 
 ## Running under HomeBase
 
@@ -55,7 +55,7 @@ LMApi can route requests across Ollama servers. Verify model availability from t
 - [src/services/memoryPostSearchAggregator.ts](src/services/memoryPostSearchAggregator.ts): Clustering and summarization of search results for LLM consumption.
 - [src/services/promptTemplateService.ts](src/services/promptTemplateService.ts): Loads and renders prompt templates for categorization and tagging tasks.
 - [src/prompts/categorization.txt](src/prompts/categorization.txt), [src/prompts/tagging.txt](src/prompts/tagging.txt), [src/prompts/aggregation_summary.txt](src/prompts/aggregation_summary.txt): Prompt templates for memory processing.
-- [src/app/index.ts](src/app/index.ts): Entry point for the Express server; mounts API routers and serves the review UI.
+- [src/app/server.ts](src/app/server.ts) starts standalone Express and serves the review UI. [src/app/index.ts](src/app/index.ts) builds the shared router for standalone and HomeBase.
 - [Review router](src/app/reviewAPI.ts) and [MCP server](src/app/memoryMcpServer.ts) expose different interfaces to the same backend.
 
 # Memory Data Environments
@@ -101,7 +101,7 @@ Production writes are blocked by default. The guard is controlled by two env var
 - `MEMORY_DATA_ENV=production` — activates production storage targets.
 - `MEMORY_ALLOW_PRODUCTION_WRITES=true` — required opt-in for seed/write operations.
 
-Reset and refresh scripts must always refuse production. The current production seed script sets the opt-in flag itself. Treat invoking it as a production write. Some migrations and schema initialization lack equivalent protection. Review the [audit](docs/evaluation/2026-12-11-project-audit.md) before running maintenance.
+Reset and refresh scripts refuse production. Production seeding requires an independent opt-in. Production SQLite opens read-only without that opt-in. An unversioned production database needs a separately scheduled schema upgrade before this build can use it.
 
 ## Development Refresh Workflow
 
@@ -182,7 +182,7 @@ npm run databases:up
 npm run databases:ps
 ```
 
-Review [the environment template](.env.example) before starting the API. Select development, keep production writes disabled and check provider URLs, model names, Neo4j credentials and port. SQLite paths and Qdrant collections are derived from the environment. Prompts live in `src/prompts`. The reminder setting is `TODOIST_API_KEY`. Until its placeholder and test isolation are fixed, avoid real Reminder ingestion during setup.
+Review [the environment template](.env.example) before starting the API. Select development, keep production writes disabled and check provider URLs, model names, Neo4j credentials and port. SQLite paths and Qdrant collections are derived from the environment. Prompts live in `src/prompts`. Ingestion and indexing run without Todoist delivery.
 
 ```pwsh
 npm run verify:data-isolation
@@ -202,7 +202,9 @@ Invoke-RestMethod "$base/api/status/model-provider" | Select-Object provider, pr
 
 Check the returned flags even when HTTP succeeds. Verify Qdrant collection existence, graph credentials and the configured inference endpoint independently. A graph count measures relationships. SQL and vector counts measure different populations.
 
-**Separate API container** — [development Compose](docker-compose.yml) mounts source and runs the dev command. Its default published port is 17107 unless overridden. It can publish on all host interfaces. Inside the container, localhost refers to the container itself. Use a private shared Docker network with service addresses or run the API on the host with the loopback database stack. Avoid opening the database ports on the LAN. The compiled start and standalone image currently have [packaging issues](docs/evaluation/2026-12-11-project-audit.md).
+For a compiled standalone package, run `npm run build` and `npm run verify:distribution`. The build places the ESM server and its assets under `dist`, and `npm start` launches the package. Test startup with disposable configuration before using real storage.
+
+**Separate API container** — [development Compose](docker-compose.yml) mounts source and runs the dev command. Its default published port is 17107 unless overridden. It can publish on all host interfaces. Inside the container, localhost refers to the container itself. Use a private shared Docker network with service addresses or run the API on the host with the loopback database stack. Avoid opening the database ports on the LAN.
 
 ## Raycast Extension - Add Memory
 The project includes a **Raycast extension** that allows you to quickly add memories to the review queue directly from your command bar, without switching to a browser or terminal.
@@ -226,7 +228,7 @@ The project includes a web-based frontend for reviewing memories before they are
     ```
     http://localhost:3000/
     ```
-    Substitute your configured port. Verify saved changes before approval and leave the seed option off for personal memories.
+    Substitute your configured port. Verify saved changes before approval.
 3.  **Use the interface** to:
     -   View memories currently in the review queue.
     -   Edit the content, description, category, or tags.

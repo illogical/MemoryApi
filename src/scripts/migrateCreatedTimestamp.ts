@@ -1,16 +1,19 @@
 import { QdrantClient } from '@qdrant/js-client-rest';
 import { config } from '../services/configService.js';
-import { SqlService } from '../services/sqlService.js';
-import { GraphService } from '../services/graphService.js';
+import { assertCanWriteMemory } from '../services/memoryEnvironmentService.js';
 
 const COLLECTION_NAME = config.QDRANT_COLLECTION_NAME;
 
 async function migrateCreatedTimestamp(): Promise<void> {
+    assertCanWriteMemory('migrateCreatedTimestamp');
+    const { SqlService } = await import('../services/sqlService.js');
+    const { GraphService } = await import('../services/graphService.js');
     const sqlService = new SqlService();
     const graphService = new GraphService(config.NEO4J_URI, config.NEO4J_USER, config.NEO4J_PASSWORD, config.NEO4J_DATABASE);
     const qdrantClient = new QdrantClient({ url: config.QDRANT_URL });
 
     try {
+        await sqlService.waitUntilReady();
         console.log('Fetching all memories from SQLite...');
         const memories = await sqlService.getAllMemories();
         console.log(`Found ${memories.length} memories.`);
@@ -53,7 +56,7 @@ async function migrateCreatedTimestamp(): Promise<void> {
 
         console.log('Migration complete.');
     } finally {
-        await graphService.close();
+        await Promise.all([graphService.close(), sqlService.close()]);
     }
 }
 
