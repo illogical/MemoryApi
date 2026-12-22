@@ -195,7 +195,7 @@ Rollback or recovery check:
 Next exact action, entry point and unmet prerequisite:
 ```
 
-**Resume point:** [TASKS.md](../../TASKS.md) tracks remaining work. Continue at H03 for the service or the [Hermes pilot](./2026-12-11-hermes-memoryapi-pilot.md) for standalone service and Hermes qualification. No implementation item is complete merely because its design is documented.
+**Resume point:** [TASKS.md](../TASKS.md) tracks remaining work. Continue at H03 for the service or the [Hermes pilot](./2026-12-11-hermes-memoryapi-pilot.md) for standalone service and Hermes qualification. No implementation item is complete merely because its design is documented.
 
 #### 2026-12-11 · H01 · Base `8948e28`
 

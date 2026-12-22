@@ -41,6 +41,27 @@ Recorded at `830ffc9` in the handoff. These are previous local results. Hosted C
 - [ ] Verify candidate drafting and manual review through approval and fresh-session recall.
 - [ ] Optionally enable the cue after the skill works and verify it in a private CLI session.
 
+## P1.5 · Daily value
+
+Design and start prompts: [daily-value roadmap](plans/2026-12-21-daily-value-roadmap.md). MemoryAPI holds atomic facts with pointers to vault notes; the vault holds documents. No chunking.
+
+Research (docs only, no code):
+
+- [ ] R1 — Routing policy: vault vs MemoryAPI vs both, the `SourceRef` pointer and the length guard.
+- [ ] R2 — Feedback ledger: likes (from the user, or relayed by an agent at the user's request), automatic retrieval and use counts, durability vs ranking, agent curation proposals. Includes R4 review explanations, correction diffs and seed candidates.
+- [ ] R3 — Taxonomy consolidation: collisions, synonyms, unused tags, normalized suggestions and a v2 alias map. Adopt only through the LMEval loop; the AgentVault vocabulary changes with it.
+- [ ] R5 — Gardening report addendum to the stale-memory doc, aligned with the vault tune-up.
+- [ ] R6 — Refresh the Mem0 research and connect it to R1–R3. Capture waits for H10.
+
+Implementation, attached to existing items:
+
+- [ ] With H05 — Schema v2 (feedback ledger, counters, `SourceRef`), migrate legacy `Reviewed` to `stored` after owner check, like/dislike in the review UI, `UserReviewed` with correction diffs, and suggested-tag normalization.
+- [ ] With H06/H08 — One retrieval-counting point that excludes eval and test callers. `LikeScore` ranking prior behind a flag, off by default.
+- [ ] With H07 — Show raw vs recovered enrichment in review. Adopt taxonomy v2 after evaluation.
+- [ ] With H10 — `rate_memory` (relay only, on the user's behalf) and `report_memory_use` MCP tools.
+- [ ] After H06 — Gardening report script.
+- [ ] After H10/H11 — Mem0-style capture pilot.
+
 ## P2 · Decide from measurements
 
 - [ ] Benchmark one-hop graph expansion against SQL joins. Retain only if the M2 quality and latency gates pass.

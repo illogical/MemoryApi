@@ -38,7 +38,7 @@ Ask “Use what you know about me and the projects we've worked on to draft a li
 
 Add explicitly selected and edited text through the existing MemoryAPI review UI. Check that the pending record is absent from search, approve it in the UI, then ask Hermes to retrieve it in a fresh session. Verify the record ID. If a pending item appears in search, stop and fix server-side visibility before using personal data.
 
-The helper and skill are available in this checkout. Record live Hermes acceptance and personal-data readiness separately in the [task checklist](../../TASKS.md).
+The helper and skill are available in this checkout. Record live Hermes acceptance and personal-data readiness separately in the [task checklist](../TASKS.md).
 
 ## Optional cue after the skill works
 
