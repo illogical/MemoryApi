@@ -1,5 +1,7 @@
 # MemoryAPI tasks
 
+**Seed redesign** — [Execution order and handoff](plans/seed-redesign/00-OVERVIEW-AND-EXECUTION-ORDER.md) · [Owner authoring guide](evaluation/memory-authoring-guide.md) · [Acceptance matrix](plans/seed-redesign/13-TEST-MATRIX-AND-ACCEPTANCE.md). Planning only. Start with 01 and 03A using synthetic fixtures. Both memory files are owner-supplied.
+
 **Goal** — Approve a fact once and recall the same current evidence from Hermes and coding agents. Keep OpenViking for session context and resources. No public endpoint.
 
 **Hermes pilot resume point** — Verify the standalone inference provider, then run the synthetic search in [P1](docs/plans/2026-12-11-hermes-memoryapi-pilot.md#p1--verify-standalone-memoryapi).
