@@ -1,23 +1,33 @@
-FROM node:24-bookworm-slim AS build
+# syntax=docker/dockerfile:1
+# Standalone MemoryApi on Bun. See
+# docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md.
+
+ARG BUN_VERSION=1.5
+
+# ---- build: all dependencies, typecheck, bundle dist/ ----
+FROM oven/bun:${BUN_VERSION} AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY tsconfig.json tsconfig.host.json ./
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY tsconfig.json ./
 COPY scripts/build-standalone.mjs ./scripts/
 COPY src ./src
 COPY public ./public
-RUN npm run build
+RUN bun run build
 
-FROM build AS production-dependencies
-RUN npm prune --omit=dev
-
-FROM node:24-bookworm-slim AS runtime
+# ---- runtime: production dependencies and built output only ----
+FROM oven/bun:${BUN_VERSION} AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY package.json ./
-COPY --from=production-dependencies /app/node_modules ./node_modules
+ENV NODE_ENV=production \
+    PORT=17107
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 COPY --from=build /app/dist ./dist
 # Keep relative prompt and vocabulary overrides compatible with the source layout.
 RUN ln -s dist/src src
-ENV PORT=17107
 EXPOSE 17107
-CMD ["node", "dist/index.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:17107/api/health || exit 1
+CMD ["bun", "dist/index.js"]

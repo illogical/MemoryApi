@@ -11,8 +11,8 @@ import {
  * Wipes all three stores (SQLite, Qdrant, Neo4j) for the current non-production environment.
  *
  * Usage:
- *   cross-env MEMORY_DATA_ENV=development npx tsx src/scripts/resetEnvironment.ts
- *   cross-env MEMORY_DATA_ENV=test npx tsx src/scripts/resetEnvironment.ts
+ *   cross-env MEMORY_DATA_ENV=development bun src/scripts/resetEnvironment.ts
+ *   cross-env MEMORY_DATA_ENV=test bun src/scripts/resetEnvironment.ts
  *
  * Production is always blocked.
  */

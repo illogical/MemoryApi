@@ -1,5 +1,7 @@
 # MemoryApi HomeBase Integration — Phase 5 Plan (revised)
 
+> **Retired 2026-12-22.** HomeBase hosting was retired, and `src/host/` was removed. This plan is kept as history only. MemoryApi now runs as its own container behind the Tailscale Service `svc:memory`: see [the standalone deployment plan](./2026-12-22-standalone-bun-docker-tailscale-service.md).
+
 ## Context
 
 HomeBase's Phase 5 (`docs/TASKS.md`) requires each sibling application to get

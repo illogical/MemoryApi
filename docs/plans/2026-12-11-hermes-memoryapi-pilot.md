@@ -1,6 +1,6 @@
 # Standalone MemoryAPI and Hermes pilot
 
-OpenViking continues as Hermes's memory provider. Hermes uses MemoryAPI for explicit searches and helps you draft candidate memories for review. Start with standalone MemoryAPI. HomeBase remains a supported hosting option.
+OpenViking continues as Hermes's memory provider. Hermes uses MemoryAPI for explicit searches and helps you draft candidate memories for review. Start with standalone MemoryAPI. HomeBase hosting was retired on 2026-12-22. The service now runs as its own container behind `svc:memory` ([deployment plan](./2026-12-22-standalone-bun-docker-tailscale-service.md)).
 
 ## Start with the skill
 
@@ -12,7 +12,7 @@ Replace `OWNER/REPO` with one repository you have worked on with Hermes. You can
 
 ## P1 · Verify standalone MemoryAPI
 
-Use a disposable checkout and isolated test targets. Confirm the effective SQLite file, Qdrant collection and Neo4j target before starting. Keep inference available independently of HomeBase. If using LMApi, check its health and upstream model availability first.
+Use a disposable checkout and isolated test targets. Confirm the effective SQLite file, Qdrant collection and Neo4j target before starting. Keep inference available independently of MemoryAPI. If using LMApi, check its health and upstream model availability first.
 
 ```powershell
 $env:MEMORY_DATA_ENV = 'test'

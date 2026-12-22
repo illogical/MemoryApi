@@ -1,8 +1,10 @@
 // Mock LMStudio SDK before importing model clients to prevent real WebSocket connections
-// jest.unstable_mockModule must come before dynamic imports in ESM
+// mockModule must come before dynamic imports in ESM
 import { jest } from '@jest/globals';
+// ESM module mocks: Jest needs unstable_mockModule; Bun's test runner provides the same through jest.mock.
+const mockModule = (jest.unstable_mockModule ?? jest.mock).bind(jest) as typeof jest.unstable_mockModule;
 
-jest.unstable_mockModule('@lmstudio/sdk', () => ({
+mockModule('@lmstudio/sdk', () => ({
     LMStudioClient: jest.fn().mockImplementation(() => ({
         llm: {
             load: async () => ({

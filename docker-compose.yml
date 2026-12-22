@@ -1,17 +1,83 @@
-version: '3.8'
+# Production: rebuild-to-deploy, no source bind mounts.
+#   docker compose up -d --build        (bun run docker:up)
+#
+# Two containers from one image, one data environment each:
+#   memory      MEMORY_DATA_ENV=production   127.0.0.1:17112  svc:memory
+#   memory-dev  MEMORY_DATA_ENV=development  127.0.0.1:17113  svc:memory-dev
+# One process can't serve both: config and MemoryRAGSystem are import-time
+# singletons. The test environment has no container; tests, evals and
+# refresh:test run on the host. Each is reached on the tailnet via host-level
+# `tailscale serve`, so ports are published on loopback only. See
+# docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md.
+#
+# The databases are a separate compose project (bun run databases:up,
+# docker-compose.databases.yml). It owns the Docker network `memoryapi`, which
+# these containers join, so they reach the databases by container name. Start
+# the databases first. Inference still goes through host.docker.internal.
+#
+# Variables below are read from the shell or from .env (compose interpolation
+# only: .env is not copied into the image). Container-specific names
+# (MEMORYAPI_DOCKER_*) keep host-oriented .env values such as LLM_HOST and
+# SQLITE_DB_PATH from leaking into the containers.
+name: memoryapi-api
+
+x-memoryapi: &memoryapi
+  build:
+    context: .
+    target: runtime
+  image: memoryapi:latest
+  restart: unless-stopped
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  networks:
+    - memoryapi
+
+x-memoryapi-env: &memoryapi-env
+  PORT: "17107"
+  # Ollama on the host until LMApi runs as svc:lmapi; then use
+  # MEMORYAPI_DOCKER_LLM_PROVIDER=lmapi and
+  # MEMORYAPI_DOCKER_LLM_HOST=http://host.docker.internal:17114.
+  LLM_PROVIDER: ${MEMORYAPI_DOCKER_LLM_PROVIDER:-ollama}
+  LLM_HOST: ${MEMORYAPI_DOCKER_LLM_HOST:-http://host.docker.internal:11434}
+  LLM_MODEL: ${MEMORYAPI_DOCKER_LLM_MODEL:-granite4.1:8b}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text:v1.5}
+  QDRANT_URL: http://memoryapi-qdrant:6333
+  NEO4J_USER: ${NEO4J_USER:-neo4j}
+  NEO4J_PASSWORD: ${NEO4J_PASSWORD:-password}
+  NEO4J_PROD_URI: bolt://memoryapi-neo4j-prod:7687
+  NEO4J_DEV_URI: bolt://memoryapi-neo4j-dev:7687
+  ENABLE_REMINDER_DELIVERY: ${ENABLE_REMINDER_DELIVERY:-false}
+  TODOIST_API_KEY: ${TODOIST_API_KEY:-}
+
 services:
-  api:
-    build:
-      context: .
-      target: build
+  memory:
+    <<: *memoryapi
     ports:
-      - "${PORT:-17107}:${PORT:-17107}"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    volumes:
-      - .:/app
-      - /app/node_modules
+      - "127.0.0.1:${MEMORYAPI_HOST_PORT:-17112}:17107"
     environment:
-      - NODE_ENV=development
-      - PORT=${PORT:-17107}
-    command: npm run dev
+      <<: *memoryapi-env
+      MEMORY_DATA_ENV: production
+      # Review commits to production need this set to true in .env. It is
+      # never defaulted on here.
+      MEMORY_ALLOW_PRODUCTION_WRITES: ${MEMORYAPI_DOCKER_ALLOW_PRODUCTION_WRITES:-false}
+    volumes:
+      # Only this environment's SQLite file. Don't run host scripts against
+      # production while this container is up: SQLite gets one writer.
+      - ${MEMORYAPI_DATA_PATH:-./data}/prod:/app/data/prod
+
+  memory-dev:
+    <<: *memoryapi
+    ports:
+      - "127.0.0.1:${MEMORYAPI_DEV_HOST_PORT:-17113}:17107"
+    environment:
+      <<: *memoryapi-env
+      MEMORY_DATA_ENV: development
+      MEMORY_ALLOW_PRODUCTION_WRITES: "false"
+    volumes:
+      # Stop this container before seed:dev / reset:dev / refresh:dev.
+      - ${MEMORYAPI_DATA_PATH:-./data}/dev:/app/data/dev
+
+networks:
+  memoryapi:
+    name: memoryapi
+    external: true

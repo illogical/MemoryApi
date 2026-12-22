@@ -1,9 +1,8 @@
 **
 !Dockerfile
 !package.json
-!package-lock.json
+!bun.lock
 !tsconfig.json
-!tsconfig.host.json
 !scripts/
 !scripts/build-standalone.mjs
 !src/
@@ -18,3 +17,4 @@
 **/*.sqlite3-*
 src/samples/seedMemories.json
 src/samples/sampleMemories.json
+src/__tests__/

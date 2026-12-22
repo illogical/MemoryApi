@@ -10,9 +10,9 @@
     5. Optionally comparing multiple merge strategies
 
     Usages:
-    npx tsx src/scripts/evaluateSemanticQueries.ts --model=phi-4 --provider=lmstudio
-    npx tsx src/scripts/evaluateSemanticQueries.ts --queries=src/samples/semanticSearchQueries.json --strategy=hybrid --format=both --limit=12
-    npx tsx src/scripts/evaluateSemanticQueries.ts --compare-strategies --report-format=html
+    bun src/scripts/evaluateSemanticQueries.ts --model=phi-4 --provider=lmstudio
+    bun src/scripts/evaluateSemanticQueries.ts --queries=src/samples/semanticSearchQueries.json --strategy=hybrid --format=both --limit=12
+    bun src/scripts/evaluateSemanticQueries.ts --compare-strategies --report-format=html
     
     New Features:
     - Dual vector+graph search for all queries

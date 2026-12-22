@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repo. Read this before making chan
 
 ## What this project is
 
-MemoryApi is a TypeScript/Node backend that gives AI assistants long-term semantic memory. Memories are stored as vector embeddings in Qdrant, with SQLite for revisions/audit history and an optional Neo4j graph for relationships. On ingestion, an LLM summarizes, classifies, and tags each memory; on retrieval, a post-search aggregator clusters and condenses results into narratives or bullet lists sized for another LLM's context window (the MCP use case).
+MemoryApi is a TypeScript backend (Bun runtime, Node-compatible code) that gives AI assistants long-term semantic memory. Memories are stored as vector embeddings in Qdrant, with SQLite for revisions/audit history and an optional Neo4j graph for relationships. On ingestion, an LLM summarizes, classifies, and tags each memory; on retrieval, a post-search aggregator clusters and condenses results into narratives or bullet lists sized for another LLM's context window (the MCP use case).
 
 Read [README.md](README.md) first — it has the architecture, core services, data-environment tables, and provider setup. Don't duplicate that content here; this file is about how to work in the repo.
 
@@ -20,7 +20,7 @@ Read [README.md](README.md) first — it has the architecture, core services, da
 | Search quality, reranking, merging | [docs/rag-improvement/](docs/rag-improvement/) — start at `00-OVERVIEW.md`, roadmap in `08-IMPROVEMENT-ROADMAP.md` |
 | Post-search aggregation | [docs/graph post-search aggregation/](docs/graph%20post-search%20aggregation/) and [docs/rag-improvement/aggregation-refinement-plan.md](docs/rag-improvement/aggregation-refinement-plan.md) |
 | Multi-source result quality | [docs/plans/multi-source-result-quality-plan.md](docs/plans/multi-source-result-quality-plan.md) |
-| Running under HomeBase (`src/host/`) | [docs/plans/homebase-integration-plan.md](docs/plans/homebase-integration-plan.md), [docs/plans/homebase-model-provider-fix.md](docs/plans/homebase-model-provider-fix.md) |
+| Deployment: Docker, Bun, the `svc:memory` and `svc:memory-dev` Tailscale Services, callers of the API | [docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md](docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md). HomeBase hosting is **retired**; the `homebase-*` plans are history only. |
 | Data isolation between environments | [docs/data-isolation-implementation-spec.md](docs/data-isolation-implementation-spec.md) |
 | Writing tests | [docs/unit-test-plan.md](docs/unit-test-plan.md) |
 
@@ -36,14 +36,13 @@ Only memories with `Status = 'stored'` appear in search results. New memories fr
 
 ## Code layout
 
-- `src/app/` — entry points. `index.ts` (Express server), `memoryAPI.ts` and `reviewAPI.ts` (routers), `memoryMcpServer.ts` (MCP server).
+- `src/app/` — entry points. `server.ts` (standalone Express server), `index.ts` (router, `/api/health`), `health.ts` (readiness rules), `memoryAPI.ts` and `reviewAPI.ts` (routers), `memoryMcpServer.ts` (MCP server).
 - `src/services/` — all business logic. `memoryRAGSystem.ts` is the orchestrator; `memoryTextProcessor.ts` owns the three ingestion LLM calls; `promptTemplateService.ts` renders prompts; `modelClients.ts` abstracts LM Studio / Ollama / LMApi; `memoryPostSearchAggregator.ts` handles retrieval-side condensation; `vectorService.ts`, `sqlService.ts`, `graphService.ts` are the three stores.
 - `src/prompts/` — prompt templates as `.txt`/`.md`, rendered by `promptTemplateService`. Changing one changes production behavior; see the ingestion plan before editing.
 - `src/samples/` — `allCategories.json` and `allTags.json` are the **runtime vocabulary source of truth** (8 categories, 61 tags in 4 described groups). `seedMemories.json` is curated production seed data; `sampleMemories.json` is dev/test only.
 - `src/models/` — typed domain objects and enums (`memoryCategory.ts`, `memoryStatus.ts`).
 - `src/scripts/` — CLI entry points for seeding, resetting, evaluating, and migrating. All of them must call an environment guard.
-- `src/host/` — the HomeBase adapter. Under HomeBase, `SQLITE_DB_PATH`, `PROMPT_TEMPLATE_BASE_PATH`, and `LLM_HOST` are injected rather than read from `.env`; standalone mode is unaffected. Don't break either mode.
-- `src/__tests__/`, `src/host/__tests__/` — Jest (ESM, ts-jest).
+- `src/__tests__/` — Jest-API tests. They run on Bun (`bun test`) and on Node (Jest, ESM, ts-jest) unchanged; keep both passing. Mock ESM modules through the per-file `mockModule` shim (`jest.unstable_mockModule ?? jest.mock`), and reset mocks explicitly where a test depends on it, because Bun ignores the Jest config in `package.json`.
 
 Configuration flows through `src/services/configService.ts`. Read it before adding a setting; it derives storage targets from `MEMORY_DATA_ENV` and validates required values at construction.
 
@@ -79,24 +78,28 @@ The three ingestion prompts (`categorization.txt`, `tagging.txt`, `memory_summar
 ## Running things
 
 ```bash
-npm run dev            # tsx watch, standalone API
-npm run api            # one-shot standalone API
-npm run mcp            # MCP server
-npm test               # Jest, forced to MEMORY_DATA_ENV=test
-npm run build          # tsc
-npm run build:host     # esbuild bundle for HomeBase
-npm run typecheck:host # host tsconfig
+bun run dev            # bun --watch, standalone API
+bun run api            # one-shot standalone API
+bun run mcp            # MCP server (stdio)
+bun run test           # bun test, forced to MEMORY_DATA_ENV=test
+bun run test:node      # the same suites on Node + Jest (portability check)
+bun run build          # tsc --noEmit + esbuild bundle to dist/
 
-npm run databases:up   # Qdrant + Neo4j via docker compose
-npm run seed:dev       # seed development
-npm run refresh:test   # reset + reseed test
-npm run verify:data-isolation
+bun run databases:up   # Qdrant + Neo4j via docker compose (separate project)
+bun run docker:up      # build + start both API containers: production 127.0.0.1:17112, development 127.0.0.1:17113
+bun run seed:dev       # seed development
+bun run refresh:test   # reset + reseed test
+bun run verify:data-isolation
 
-npm run eval:category  # existing single-metric evaluators
-npm run eval:tagging
+bun run eval:category  # existing single-metric evaluators
+bun run eval:tagging
 ```
 
 Every eval and test script is pinned to `MEMORY_DATA_ENV=test` through its package script. Keep it that way when adding one.
+
+**Runtime portability:** Bun is the runtime and package manager, but `src/` must not use Bun-only APIs (`Bun.serve`, `Bun.file`, `bun:sqlite`, `Bun.$`, imports from `bun:test`), so the built `dist/` still runs on Node (`bun run verify:distribution` checks this).
+
+**Deployment:** the API runs as two containers from one image: `memory` (production, `svc:memory`, 17112) and `memory-dev` (development, `svc:memory-dev`, 17113). The test environment has no container. Stop `memory-dev` before running host scripts that write development data. Never commit the tailnet name, Tailscale IPs or the tailnet policy file; write `<tailnet>`. Base URLs of this API belong in each caller's config, never hard-coded.
 
 ## Things to be careful about
 
@@ -106,4 +109,4 @@ Every eval and test script is pinned to `MEMORY_DATA_ENV=test` through its packa
 - Neo4j Community can't create per-environment databases — the default is one instance per environment on ports 7687/7688/7689.
 - Neo4j is optional; the API degrades gracefully when it's unavailable. Don't make graph features hard dependencies of core retrieval.
 - Changing a prompt or the tag/category vocabulary should invalidate rendered-prompt caches. They're currently keyed only by input.
-- When changing anything under `src/services/`, check whether it needs to work identically standalone and under HomeBase.
+- The API has no client authentication. Don't widen tailnet access to `svc:memory` or `svc:memory-dev` beyond admins without adding it.

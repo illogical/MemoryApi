@@ -1,4 +1,6 @@
 import { jest } from '@jest/globals';
+// ESM module mocks: Jest needs unstable_mockModule; Bun's test runner provides the same through jest.mock.
+const mockModule = (jest.unstable_mockModule ?? jest.mock).bind(jest) as typeof jest.unstable_mockModule;
 import { assertCanWriteMemoryForEnvironment, assertTestEnvironment } from '../../services/memoryEnvironmentService.js';
 import { MemoryStatus } from '../../models/memoryStatus.js';
 
@@ -10,14 +12,14 @@ const initializeCollection = jest.fn<() => Promise<void>>();
 const addMemory = jest.fn<() => Promise<string>>();
 const dispose = jest.fn<() => Promise<void>>();
 
-jest.unstable_mockModule('fs', () => ({ default: { existsSync } }));
-jest.unstable_mockModule('node:fs/promises', () => ({ readFile }));
-jest.unstable_mockModule('../../services/memoryEnvironmentService.js', () => ({
+mockModule('fs', () => ({ default: { existsSync } }));
+mockModule('node:fs/promises', () => ({ readFile }));
+mockModule('../../services/memoryEnvironmentService.js', () => ({
     assertCanWriteMemory: guard,
     describeMemoryStorageTargets: () => 'synthetic targets',
     getCurrentEnvironment: () => 'test',
 }));
-jest.unstable_mockModule('../../services/memoryRAGSystem.js', () => ({
+mockModule('../../services/memoryRAGSystem.js', () => ({
     MemoryRAGSystem: class {
         initialize = initialize;
         initializeCollection = initializeCollection;
@@ -29,6 +31,10 @@ jest.unstable_mockModule('../../services/memoryRAGSystem.js', () => ({
 const { runSeedEnvironment } = await import('../../scripts/seedEnvironment.js');
 
 beforeAll(() => assertTestEnvironment('seedEnvironment.test'));
+// Jest's resetMocks config does this under Node; Bun's runner doesn't read that config.
+beforeEach(() => {
+    for (const mock of [guard, existsSync, readFile, initialize, initializeCollection, addMemory, dispose]) mock.mockReset();
+});
 
 test('denied seed work does not read fixture files, initialize stores or insert records', async () => {
     guard.mockImplementation(operation => assertCanWriteMemoryForEnvironment(operation, 'production', false));

@@ -145,3 +145,6 @@ reports/
 .work/
 /data/
 .claude/settings.json
+
+# Python bytecode (Hermes integration tests)
+__pycache__/

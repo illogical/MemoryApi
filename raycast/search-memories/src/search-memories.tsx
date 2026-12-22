@@ -3,7 +3,7 @@ Search Memories is a Raycast extension that allows you to perform semantic searc
 across your memory database using natural language queries. Results are ranked by 
 relevance and display comprehensive metadata including category, tags, and similarity scores.
 */
-import { ActionPanel, Action, Detail, showToast, Toast } from "@raycast/api";
+import { ActionPanel, Action, Detail, getPreferenceValues, showToast, Toast } from "@raycast/api";
 import { useFetch } from "@raycast/utils";
 
 interface Arguments {
@@ -29,8 +29,9 @@ interface MemorySearchResponse {
 export default function Command(props: { arguments: Arguments }) {
   const { query, category, limit } = props.arguments;
 
-  // API endpoint configuration
-  const API_URL = "http://localhost:3000/api/memories/search";
+  // API endpoint configuration (Raycast preference)
+  const { apiBaseUrl } = getPreferenceValues<{ apiBaseUrl?: string }>();
+  const API_URL = `${(apiBaseUrl || "http://127.0.0.1:17112").replace(/\/+$/, "")}/api/memories/search`;
 
   // Validate query input
   if (!query || !query.trim()) {

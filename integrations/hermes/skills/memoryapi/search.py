@@ -18,7 +18,7 @@ def search(query):
     base = os.environ.get("MEMORYAPI_URL", "").rstrip("/")
     url = urlsplit(base)
     if (not url.hostname or url.username is not None or url.query or url.fragment
-            or url.path not in ("", "/memoryapi")):
+            or url.path):  # a bare origin only; HomeBase's /memoryapi prefix is retired
         raise ValueError("Set MEMORYAPI_URL to the MemoryAPI service base URL.")
     if url.scheme != "https" and (
         url.scheme != "http" or url.hostname not in ("localhost", "127.0.0.1", "::1")

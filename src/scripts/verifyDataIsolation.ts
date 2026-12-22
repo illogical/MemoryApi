@@ -15,7 +15,7 @@ import {
  * by simulating env var changes. For full integration verification, run reset/seed
  * for each environment and compare record counts.
  *
- * Usage: npx tsx src/scripts/verifyDataIsolation.ts
+ * Usage: bun src/scripts/verifyDataIsolation.ts
  */
 
 interface EnvExpectation {

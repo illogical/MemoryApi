@@ -1,9 +1,11 @@
 import { jest } from '@jest/globals';
+// ESM module mocks: Jest needs unstable_mockModule; Bun's test runner provides the same through jest.mock.
+const mockModule = (jest.unstable_mockModule ?? jest.mock).bind(jest) as typeof jest.unstable_mockModule;
 import { MemoryCategory } from '../../models/memoryCategory.js';
 import type { LoggingService } from '../../services/loggingService.js';
 
 const query = jest.fn<(collection: string, request: unknown) => Promise<{ points: unknown[] }>>();
-jest.unstable_mockModule('@qdrant/js-client-rest', () => ({
+mockModule('@qdrant/js-client-rest', () => ({
     QdrantClient: class {
         query = query;
     },

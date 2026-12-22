@@ -11,8 +11,8 @@
  * - Per-entity-type breakdown (tools / projects)
  *
  * Usage:
- *   npx tsx src/scripts/evaluateEntityExtraction.ts
- *   npx tsx src/scripts/evaluateEntityExtraction.ts --model=phi-4 --provider=lmstudio
+ *   bun src/scripts/evaluateEntityExtraction.ts
+ *   bun src/scripts/evaluateEntityExtraction.ts --model=phi-4 --provider=lmstudio
  */
 
 import { BaseEvaluator } from '../services/baseEvaluator';

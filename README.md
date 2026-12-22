@@ -19,13 +19,33 @@ MemoryAPI is a personal memory service for retrieving preferences, project decis
 
 Keep the API behind a trusted local boundary. The standalone router includes administration and direct write endpoints without built-in client authentication. The review queue alone cannot enforce approved-only retrieval yet. Do not expose this router directly to agent clients or publish it to the internet.
 
-## Running under HomeBase
+## Running as a container behind a Tailscale Service
 
-MemoryApi can also run as a hosted application inside [HomeBase](https://home.bangus-city.ts.net)'s shared Express process, mounted at `/memoryapi/` (see `src/host/`). In that mode:
-- `SQLITE_DB_PATH` and `PROMPT_TEMPLATE_BASE_PATH` are derived from HomeBase's injected `dataPath`/`repositoryRoot`, not `.env`.
-- `LLM_HOST` is overridden to reach LMApi over loopback (`http://127.0.0.1:<HOMEBASE_PORT>/lmapi`) instead of the standalone `.env` value, since both apps share the same host process.
-- `QDRANT_URL`/`NEO4J_*_URI` still come from `.env`/process env as usual.
-- Standalone mode (`npm run dev` or `npm run api`) is unaffected — it keeps serving `/api/...` at the process root exactly as before.
+MemoryApi runs as two Docker containers on Bun, built from one image ([docker-compose.yml](docker-compose.yml)). Each is published on loopback only and exposed as its own Tailscale Service, advertised by the host, which is tagged `tag:dev-service-host`. The containers hold no Tailscale credentials. Details, decisions and the caller inventory are in [the standalone deployment plan](docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md). HomeBase hosting was retired on 2026-12-22.
+
+| Container | Data environment | Loopback port | Tailscale Service |
+|---|---|---|---|
+| `memory` | `production` | `127.0.0.1:17112` (`MEMORYAPI_HOST_PORT`) | `svc:memory` → `https://memory.<tailnet>.ts.net` |
+| `memory-dev` | `development` | `127.0.0.1:17113` (`MEMORYAPI_DEV_HOST_PORT`) | `svc:memory-dev` → `https://memory-dev.<tailnet>.ts.net` |
+
+The `test` environment has no container. Tests, evals and `refresh:test` run on the host, so reseeding test data never touches a running service.
+
+```pwsh
+bun run databases:up         # Qdrant + Neo4j; also creates the `memoryapi` Docker network
+bun run docker:up            # build and start both API containers
+bun run docker:ps            # expect (healthy)
+Invoke-RestMethod http://127.0.0.1:17112/api/health
+Invoke-RestMethod http://127.0.0.1:17113/api/health
+# once, on the host, after the tailnet policy allows the services:
+tailscale serve --service=svc:memory --https=443 http://127.0.0.1:17112
+tailscale serve --service=svc:memory-dev --https=443 http://127.0.0.1:17113
+```
+
+- The containers join the `memoryapi` Docker network, which the database compose project owns, and reach Qdrant and Neo4j by container name. Start the databases first. Inference goes through `host.docker.internal` and defaults to Ollama on the host until LMApi runs as `svc:lmapi`. Settings come from the `MEMORYAPI_DOCKER_*` variables in the compose file, not from the host-oriented `.env` values.
+- Each container mounts only its own SQLite folder (`./data/prod` or `./data/dev`). Don't run host scripts against an environment while its container is up. Stop `memory-dev` before `seed:dev`, `reset:dev` or `refresh:dev`.
+- Production writes still need the opt-in. Without `MEMORYAPI_DOCKER_ALLOW_PRODUCTION_WRITES=true` in `.env`, the `memory` container opens production read-only. It can't create an empty production store, so it reports 503 until production exists.
+- `GET /api/health` returns 200 when SQL and Qdrant answer, and 503 otherwise. Graph and inference status are reported, but they don't fail the check. It backs the Docker `HEALTHCHECK`.
+- **Access is admin-only.** The API has no client authentication, so `svc:memory` and `svc:memory-dev` must not be granted to `tag:client` or other headless tags until access controls exist.
 
 ### Core Services
 
@@ -57,12 +77,12 @@ LMApi can route requests across Ollama servers. Verify model availability from t
 - [src/services/memoryPostSearchAggregator.ts](src/services/memoryPostSearchAggregator.ts): Clustering and summarization of search results for LLM consumption.
 - [src/services/promptTemplateService.ts](src/services/promptTemplateService.ts): Loads and renders prompt templates for categorization and tagging tasks.
 - [src/prompts/categorization.txt](src/prompts/categorization.txt), [src/prompts/tagging.txt](src/prompts/tagging.txt), [src/prompts/aggregation_summary.txt](src/prompts/aggregation_summary.txt): Prompt templates for memory processing.
-- [src/app/server.ts](src/app/server.ts) starts standalone Express and serves the review UI. [src/app/index.ts](src/app/index.ts) builds the shared router for standalone and HomeBase.
+- [src/app/server.ts](src/app/server.ts) starts standalone Express and serves the review UI. [src/app/index.ts](src/app/index.ts) builds the router, including `GET /api/health`.
 - [Review router](src/app/reviewAPI.ts) and [MCP server](src/app/memoryMcpServer.ts) expose different interfaces to the same backend.
 
 # Memory Data Environments
 
-MemoryAPI supports three data environments: **production**, **development**, and **test**. Each environment has separate default storage targets. Verify the effective values before operations, especially under HomeBase.
+MemoryAPI supports three data environments: **production**, **development**, and **test**. Each environment has separate default storage targets. Verify the effective values before operations, especially in the containers, which each pin their own `MEMORY_DATA_ENV` (`production` for `memory`, `development` for `memory-dev`).
 
 ## Storage Targets by Environment
 
@@ -111,24 +131,24 @@ These commands change data. Verify all three resolved targets first. Keep extern
 
 
 ```bash
-npm run refresh:dev    # reset dev stores + reseed (seed + sample data)
-npm run refresh:test   # reset test stores + reseed
+bun run refresh:dev    # reset dev stores + reseed (seed + sample data)
+bun run refresh:test   # reset test stores + reseed
 ```
 
 Or in two steps:
 ```bash
-npm run reset:dev      # wipe all dev stores (SQLite + Qdrant + Neo4j)
-npm run seed:dev       # seed dev from seedMemories.json + sampleMemories.json
+bun run reset:dev      # wipe all dev stores (SQLite + Qdrant + Neo4j)
+bun run seed:dev       # seed dev from seedMemories.json + sampleMemories.json
 ```
 
 ## Test / Eval Workflow
 
 All eval scripts automatically target the `test` environment:
 ```bash
-npm run eval:tagging      # MEMORY_DATA_ENV=test is set automatically
-npm run eval:category
-npm run eval:aggregation
-npm run eval:entities
+bun run eval:tagging      # MEMORY_DATA_ENV=test is set automatically
+bun run eval:category
+bun run eval:aggregation
+bun run eval:entities
 ```
 
 Running evals with `MEMORY_DATA_ENV=production` is blocked by a runtime guard.
@@ -138,9 +158,9 @@ Running evals with `MEMORY_DATA_ENV=production` is blocked by a runtime guard.
 MemoryApi runs infrequently (single-user, low-traffic), so this is easy to forget: bring up Qdrant + all three Neo4j Community instances with one command before starting the API.
 
 ```bash
-npm run databases:up      # starts Qdrant + 3 Neo4j instances
-npm run databases:ps      # check container status
-npm run databases:down    # stop them
+bun run databases:up      # starts Qdrant + 3 Neo4j instances
+bun run databases:ps      # check container status
+bun run databases:down    # stop them
 ```
 
 This uses [docker-compose.databases.yml](docker-compose.databases.yml), which publishes every port on `127.0.0.1` only (no LAN exposure — this is a personal service). `.env`'s `QDRANT_URL`/`NEO4J_*_URI` should point at `localhost` accordingly. A running container can still have an empty database or missing collection. Verify the selected environment before provisioning anything.
@@ -175,26 +195,27 @@ See [docs/AI_AGENTS.md](docs/AI_AGENTS.md) for rules that new tests, evals, and 
 
 # Getting Started
 
-Use the Windows host for the API and Docker for the databases during development. Work in a fresh checkout to avoid replacing an existing dependency tree. Install Node.js with npm and Docker Compose, then run the following from the repository root.
+Use the Windows host for the API and Docker for the databases during development. Work in a fresh checkout to avoid replacing an existing dependency tree. Install Bun 1.5+ (Node.js 24 is optional, for the `test:node` and `verify:distribution` portability checks) and Docker Compose, then run the following from the repository root.
 
 ```pwsh
-npm ci
+bun install --frozen-lockfile
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-npm run databases:up
-npm run databases:ps
+bun run databases:up
+bun run databases:ps
 ```
 
 Review [the environment template](.env.example) before starting the API. Select development, keep production writes disabled and check provider URLs, model names, Neo4j credentials and port. SQLite paths and Qdrant collections are derived from the environment. Prompts live in `src/prompts`. Ingestion and indexing run without Todoist delivery.
 
 ```pwsh
-npm run verify:data-isolation
-npm test -- --runInBand
-npm run dev
+bun run verify:data-isolation
+bun run test          # Bun test runner
+bun run test:node     # the same suites on Node + Jest
+bun run dev
 ```
 
 ### Verify readiness
 
-From another terminal, substitute the configured port (standalone default 3000). For HomeBase include the mount prefix.
+From another terminal, substitute the configured port (`PORT` in `.env`; the containers are on 17112 for production and 17113 for development).
 
 ```pwsh
 $base = 'http://127.0.0.1:3000'
@@ -204,9 +225,9 @@ Invoke-RestMethod "$base/api/status/model-provider" | Select-Object provider, pr
 
 Check the returned flags even when HTTP succeeds. Verify Qdrant collection existence, graph credentials and the configured inference endpoint independently. A graph count measures relationships. SQL and vector counts measure different populations.
 
-For a compiled standalone package, run `npm run build` and `npm run verify:distribution`. The build places the ESM server and its assets under `dist`, and `npm start` launches the package. Test startup with disposable configuration before using real storage.
+For a compiled standalone package, run `bun run build` and `bun run verify:distribution`. The build places the ESM server and its assets under `dist`. `bun run start` launches it on Bun, and `bun run start:node` launches the same build on Node. Test startup with disposable configuration before using real storage.
 
-**Separate API container** — [development Compose](docker-compose.yml) mounts source and runs the dev command. Its default published port is 17107 unless overridden. It can publish on all host interfaces. Inside the container, localhost refers to the container itself. Use a private shared Docker network with service addresses or run the API on the host with the loopback database stack. Avoid opening the database ports on the LAN.
+**API container**: see [Running as a container behind a Tailscale Service](#running-as-a-container-behind-a-tailscale-service). The databases stay in [docker-compose.databases.yml](docker-compose.databases.yml), published on loopback only. Avoid opening the database ports on the LAN.
 
 ## Raycast Extension - Add Memory
 The project includes a **Raycast extension** that allows you to quickly add memories to the review queue directly from your command bar, without switching to a browser or terminal.
@@ -220,7 +241,7 @@ The project includes a **Raycast extension** that allows you to quickly add memo
 
 ### Installation & Usage
 
-Start the API from the repository root. Check the destination before submitting any text. The [add extension](raycast/add-memory/src/add-memory.tsx) reads `MEMORY_URL` as the complete review queue endpoint and defaults to a hardcoded LAN address. The [search extension](raycast/search-memories/src/search-memories.tsx) uses localhost port 3000. From the selected extension directory install its dependencies and run `npm run dev` in a separate terminal.
+Start the API from the repository root. Check the destination before submitting any text. Both the [add extension](raycast/add-memory/src/add-memory.tsx) and the [search extension](raycast/search-memories/src/search-memories.tsx) read the Raycast preference **MemoryAPI base URL** (default `http://127.0.0.1:17112`, the container). On another tailnet device, set it to `https://memory.<tailnet>.ts.net`. `MEMORY_URL`, a complete review-queue endpoint, still overrides it for the add extension. From the selected extension directory install its dependencies and run `npm run dev` in a separate terminal.
 
 ## Memory Review Frontend
 The project includes a web-based frontend for reviewing memories before they are committed to the vector database. This allows you to inspect and modify the automatically generated summaries, categories, and tags.
@@ -228,7 +249,7 @@ The project includes a web-based frontend for reviewing memories before they are
 1.  **Start the API server** (see "Run the API" above).
 2.  **Open your browser** and navigate to:
     ```
-    http://localhost:3000/
+    http://127.0.0.1:17112/
     ```
     Substitute your configured port. Verify saved changes before approval.
 3.  **Use the interface** to:
@@ -267,7 +288,7 @@ The project includes a web-based frontend for reviewing memories before they are
 
 ## Run the MCP Server
 
-The [MCP server](src/app/memoryMcpServer.ts) runs as a separate stdio process with its own backend initialization. Run `npm run mcp` for development. A stdio client must launch its own process from this project root. There is no HTTP MCP route in the current build. Startup and diagnostic output can interfere with stdio framing. Verify initialization and tool discovery before relying on it.
+The [MCP server](src/app/memoryMcpServer.ts) runs as a separate stdio process with its own backend initialization. Run `bun run mcp` for development. A stdio client must launch its own process from this project root. There is no HTTP MCP route in the current build. Startup and diagnostic output can interfere with stdio framing. Verify initialization and tool discovery before relying on it.
 
 | Current tool | Behavior |
 | --- | --- |
@@ -288,7 +309,7 @@ This is useful for quickly verifying your API endpoints during development.
 
 ## Tag and category evaluation
 
-Use `npm run eval:tagging` and `npm run eval:category` with their configured models. These scripts select test storage. See the [prompt findings](docs/evaluation/prompt-refinement-findings.md) for known benchmark limitations.
+Use `bun run eval:tagging` and `bun run eval:category` with their configured models. These scripts select test storage. See the [prompt findings](docs/evaluation/prompt-refinement-findings.md) for known benchmark limitations.
 
 ## Reports and privacy
 

@@ -1,5 +1,7 @@
 # Fix: model-provider status shows "Not Active" under HomeBase
 
+> **Retired 2026-12-22.** HomeBase hosting was retired, and `src/host/` was removed. This plan is kept as history only. MemoryApi now runs as its own container behind the Tailscale Service `svc:memory`: see [the standalone deployment plan](./2026-12-22-standalone-bun-docker-tailscale-service.md).
+
 ## Context
 
 MemoryApi's hosted adapter (`src/host/adapter.ts`, per

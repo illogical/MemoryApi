@@ -268,4 +268,4 @@ Status is tracked in [TASKS.md](../TASKS.md) under "P1.5 · Daily value". R1 and
     - `Reviewed` maps to `stored` only through the guarded migration.
     - Suggestion normalization merges case variants.
 - **Taxonomy v2:** beats or matches the current vocabulary on `eval:tagging` and `eval:category`, with raw first-response adherence scored separately, plus an LMEval snapshot comparison. Measure ingestion latency before adopting.
-- **Rules that always apply:** no edits to `seedMemories.json` from code, no production writes without the opt-in, and standalone and HomeBase modes are both checked for changes under `src/services/`.
+- **Rules that always apply:** no edits to `seedMemories.json` from code, no production writes without the opt-in, and tests pass on both Bun and Node (`bun run test`, `bun run test:node`). HomeBase mode was retired on 2026-12-22.

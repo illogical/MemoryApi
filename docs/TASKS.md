@@ -18,7 +18,7 @@ Recorded at `830ffc9` in the handoff. These are previous local results. Hosted C
 
 - [ ] H03.1 — Restrict direct writes, review, admin and export to authenticated operators. Verify denial and operator UI access. Check standalone binding and container publishing separately.
 - [ ] H03.2 — Redact raw queries, prompts, content and secrets from diagnostics and reports. Define retention and withdrawal of history. Test with a synthetic marker.
-- [ ] H03.3 — Add deadlines and independent capability checks. Verify isolated live Qdrant, embedding and inference, graph-offline writes and the actual HomeBase lifecycle.
+- [ ] H03.3 — Add deadlines and independent capability checks. Verify isolated live Qdrant, embedding and inference, graph-offline writes and the container lifecycle (`/api/health`, restart, shutdown). HomeBase is retired (2026-12-22).
 - [ ] H03.4 — Recheck the image dependency findings from the previous smoke run, distinguish production reachability and validate fixes in CI. Confirm hosted clean-install jobs on Linux and Windows.
 - [ ] H03.5 — Review the four tracked runtime artifacts by path with the owner. Verify backups and replace fixtures before any approved untracking. Do not delete user data.
 - [ ] H04 — Build a read-only consistency audit and test-only `eval:retrieval`. Freeze at least 50 synthetic cases, run the original ranking twice and preserve a held-out set.
@@ -31,7 +31,7 @@ Recorded at `830ffc9` in the handoff. These are previous local results. Hosted C
 - [ ] H08 — Fuse Qdrant and SQLite FTS5 by rank, hydrate from SQLite and test outages and abstention. Compare against H04 and the [scorecard](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md#release-scorecard).
 - [ ] H09 — Default to five or fewer dated, attributed facts within 800 tokens. Add bounded detail and optional cited synthesis. Test graph-shaped hits and exclude internal prompts and embeddings.
 - [ ] H10.1 — Fix stdio framing and startup readiness. Exercise initialize, tool discovery, actual calls, cancellation and shutdown with an SDK client. Remove ordinary bulk export.
-- [ ] H10.2 — Add authenticated Streamable HTTP on the private network with per-client credentials, typed results, separate proposal rights and retry-safe queueing. Verify both standalone and HomeBase mounts.
+- [ ] H10.2 — Add authenticated Streamable HTTP on the private network with per-client credentials, typed results, separate proposal rights and retry-safe queueing. Verify through the container and `svc:memory`.
 
 ## P1 · Hermes pilot
 

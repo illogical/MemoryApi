@@ -1,6 +1,7 @@
 services:
   qdrant:
     image: qdrant/qdrant:latest
+    restart: unless-stopped
     container_name: memoryapi-qdrant
     ports:
       - "127.0.0.1:6333:6333"
@@ -11,6 +12,7 @@ services:
   neo4j-prod:
     image: neo4j:5-community
     container_name: memoryapi-neo4j-prod
+    restart: unless-stopped
     ports:
       - "127.0.0.1:7474:7474"
       - "127.0.0.1:7687:7687"
@@ -23,6 +25,7 @@ services:
   neo4j-dev:
     image: neo4j:5-community
     container_name: memoryapi-neo4j-dev
+    restart: unless-stopped
     ports:
       - "127.0.0.1:7475:7474"
       - "127.0.0.1:7688:7687"
@@ -52,3 +55,10 @@ volumes:
   neo4j_dev_logs:
   neo4j_test_data:
   neo4j_test_logs:
+
+# Named network shared with the API containers in docker-compose.yml, which
+# reach the databases by container name (memoryapi-qdrant, memoryapi-neo4j-*).
+# Host-side tests, seeds and evals keep using the loopback ports above.
+networks:
+  default:
+    name: memoryapi

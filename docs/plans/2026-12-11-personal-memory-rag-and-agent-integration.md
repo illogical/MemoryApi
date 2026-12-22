@@ -79,7 +79,7 @@ Add `eval:retrieval` using at least 50 synthetic, versioned questions with relev
 4. Route ordinary reads through a shared eligibility check requiring `Status = 'stored'`, `Deleted = 0`, permitted access and applicable current revision. Apply it to search, direct ID, aliases, tags, categories, synthesis and compatibility tools. Keep review access separate. A deletion or correction must take effect even with a stale index.
 5. Introduce additive migrations and keep old ID mapping through rollback. Compare shadow reads before cutover. Stop writes during final reconciliation. Roll back by disabling the new route and restoring the verified matched snapshot if needed, preserving any post-cutover changes for replay.
 
-Use `assertCanWriteMemory()` on writes and `assertNotProduction()` on destructive operations. Production writes require explicit opt-in. Never reset production. Honor [HomeBase injection](./homebase-integration-plan.md) and [host model routing](./homebase-model-provider-fix.md) alongside standalone operation.
+Use `assertCanWriteMemory()` on writes and `assertNotProduction()` on destructive operations. Production writes require explicit opt-in. Never reset production. HomeBase hosting was retired on 2026-12-22. Deployment is the standalone container in the [deployment plan](./2026-12-22-standalone-bun-docker-tailscale-service.md).
 
 **Exit** — test approval, correction, withdrawal, archive, rejection, deletion, retries, duplicate delivery, interrupted migration and restore. Verify no hidden record leaks through any agent read, including when indexes lag. Restart with Neo4j offline and verify reads and writes.
 
@@ -130,7 +130,7 @@ Illustrative fixture for “What did we decide about Hermes memory?”
 
 ### M4 · Modernize MCP and keep it private
 
-Use shared typed handlers for stdio and Streamable HTTP. Mount `/mcp` standalone and `/memoryapi/mcp` under HomeBase. Verify the locked SDK and schema-library versions against the [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) specifications before upgrading dependencies.
+Use shared typed handlers for stdio and Streamable HTTP. Mount `/mcp` at the process root (reached as `https://memory.<tailnet>.ts.net/mcp`; HomeBase was retired on 2026-12-22). Verify the locked SDK and schema-library versions against the [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) specifications before upgrading dependencies.
 
 | Tool | Input | Outcome |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ SQLite is embedded. Removing Neo4j from the default deployment saves a running s
 | --- | --- | --- |
 | SQLite + Qdrant | Existing local stores with complementary search | Default. Measure synchronization lag and recovery. |
 | [Qdrant alone](https://qdrant.tech/documentation/manage-data/payload/) | Filterable payloads and native dense/sparse fusion | Prototype only if review, revision and atomic update semantics can be preserved without rebuilding an application database. |
-| [SQLite + sqlite-vec](https://github.com/asg017/sqlite-vec) + FTS5 | Single file and no database server | First consolidation experiment. Verify pre-v1 extension compatibility, loading, packaging and backups on Windows and HomeBase. |
+| [SQLite + sqlite-vec](https://github.com/asg017/sqlite-vec) + FTS5 | Single file and no database server | First consolidation experiment. Verify pre-v1 extension compatibility, loading, packaging and backups on Windows and in the Linux container. |
 | [PostgreSQL + pgvector](https://github.com/pgvector/pgvector) | One transactional server with lexical and vector search | Local alternative if SQLite limits concurrency or vector performance. Account for migration and server maintenance. |
 | [Supabase](https://supabase.com/docs/guides/ai/hybrid-search) or [Neon](https://neon.com/blog/optimizing-vector-search-performance-with-pgvector) | Managed PostgreSQL options | Revisit if managed operations justify network, privacy and hosting costs. No personal data upload for this comparison. |
 

@@ -22,6 +22,16 @@
       ]
     }
   ],
+  "preferences": [
+    {
+      "name": "apiBaseUrl",
+      "title": "MemoryAPI base URL",
+      "type": "textfield",
+      "required": false,
+      "default": "http://127.0.0.1:17112",
+      "description": "Base URL of the MemoryAPI service, without a path. Use the loopback container port on the same machine, or https://memory.<tailnet>.ts.net from another tailnet device."
+    }
+  ],
   "dependencies": {
     "@raycast/api": "^1.103.0",
     "@raycast/utils": "^2.2.1"

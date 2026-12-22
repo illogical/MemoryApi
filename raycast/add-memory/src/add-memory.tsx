@@ -3,7 +3,7 @@ Add Memory is a Raycast extension that allows you to quickly add memories to the
 review queue. The memory will be processed to generate metadata (category, description, 
 tags) before being committed to the vector database.
 */
-import { ActionPanel, Action, Detail, showToast, Toast } from "@raycast/api";
+import { ActionPanel, Action, Detail, getPreferenceValues, showToast, Toast } from "@raycast/api";
 import { useFetch } from "@raycast/utils";
 
 interface Arguments {
@@ -25,8 +25,10 @@ interface ReviewQueueResponse {
 export default function Command(props: { arguments: Arguments }) {
   const { memory } = props.arguments;
 
-  // API endpoint configuration from environment variables
-  const API_URL = process.env.MEMORY_URL || "http://192.168.7.45:3000/api/review/queue";
+  // MEMORY_URL (a complete review-queue endpoint) still overrides the base-URL preference.
+  const { apiBaseUrl } = getPreferenceValues<{ apiBaseUrl?: string }>();
+  const baseUrl = (apiBaseUrl || "http://127.0.0.1:17112").replace(/\/+$/, "");
+  const API_URL = process.env.MEMORY_URL || `${baseUrl}/api/review/queue`;
 
   // Validate memory input
   if (!memory || !memory.trim()) {
