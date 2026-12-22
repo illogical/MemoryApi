@@ -41,12 +41,11 @@
   },
   "dependencies": {
     "@lmstudio/sdk": "^1.5.0",
-    "@modelcontextprotocol/sdk": "^1.22.0",
-    "@qdrant/js-client-rest": "^1.15.1",
-    "@types/sqlite3": "^3.1.11",
-    "dotenv": "^17.2.3",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@qdrant/js-client-rest": "^1.21.0",
+    "dotenv": "^17.4.2",
     "express": "^4.21.2",
-    "neo4j-driver": "^6.0.1",
+    "neo4j-driver": "^6.3.2",
     "sqlite3": "^5.1.7",
     "zod": "^3.23.8"
   },
@@ -55,8 +54,8 @@
     "@types/jest": "^30.0.0",
     "cross-env": "^10.1.0",
     "esbuild": "^0.24.2",
-    "jest": "^30.3.0",
-    "ts-jest": "^29.4.9",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "typescript": "^5.2.2"
   },
   "jest": {
