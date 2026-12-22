@@ -47,6 +47,47 @@ tailscale serve --service=svc:memory-dev --https=443 http://127.0.0.1:17113
 - `GET /api/health` returns 200 when SQL and Qdrant answer, and 503 otherwise. Graph and inference status are reported, but they don't fail the check. It backs the Docker `HEALTHCHECK`.
 - **Access is admin-only.** The API has no client authentication, so `svc:memory` and `svc:memory-dev` must not be granted to `tag:client` or other headless tags until access controls exist.
 
+### First-time setup: create and seed production
+
+Production starts empty. The `memory` container can't create it until you opt in, so it reports 503 until then. Do this once, on the host:
+
+```pwsh
+# 1. Opt in to production writes for the memory container. Add to .env:
+#      MEMORYAPI_DOCKER_ALLOW_PRODUCTION_WRITES=true
+
+# 2. Stop the production container, so SQLite has one writer while seeding.
+docker compose stop memory
+
+# 3. Seed production with src/samples/seedMemories.json only, inserted as `stored`
+#    (never sampleMemories.json). The opt-in and inference are set for this
+#    command only. Point inference at whatever is running: Ollama on the host
+#    below, or LMApi once it runs as svc:lmapi.
+$env:MEMORY_ALLOW_PRODUCTION_WRITES = 'true'
+$env:LLM_PROVIDER = 'ollama'; $env:LLM_HOST = 'http://127.0.0.1:11434'; $env:LLM_MODEL = 'granite4.1:8b'
+bun run seed:prod              # expect "Loaded: 26. Failed: 0."
+Remove-Item Env:MEMORY_ALLOW_PRODUCTION_WRITES, Env:LLM_PROVIDER, Env:LLM_HOST, Env:LLM_MODEL
+
+# 4. Start both containers again and check that both are healthy.
+bun run docker:up
+bun run docker:ps              # memory and memory-dev: (healthy)
+Invoke-RestMethod http://127.0.0.1:17112/api/status   # vector/sql count 26 for a fresh seed
+```
+
+`seed:prod` is a deliberate operator step. Never run it from automation, and never run it against a production store that already holds real memories: it adds the seeds again instead of skipping duplicates. Reset scripts always refuse production. To start development over, stop `memory-dev` first, then run `bun run refresh:dev` and `bun run docker:up`.
+
+### Bringing everything back after a reboot
+
+Every container uses `restart: unless-stopped`, so they come back by themselves once Docker Desktop starts. Turn on **Start when you sign in** in Docker Desktop, because Docker only starts after someone signs in. If something is down, start it in order, databases first, because they own the `memoryapi` network:
+
+```pwsh
+bun run databases:up           # memoryapi-qdrant, memoryapi-neo4j-prod, memoryapi-neo4j-dev (+ neo4j-test)
+bun run docker:up              # memory (17112) and memory-dev (17113)
+Invoke-RestMethod http://127.0.0.1:17112/api/health
+Invoke-RestMethod http://127.0.0.1:17113/api/health
+```
+
+If an API container reports `Unreachable: sql, vector`, check that the databases are up (`bun run databases:ps`) and, for production, that the opt-in and seed above were done.
+
 ### Core Services
 
 #### MemoryRAGSystem (src/services/memoryRAGSystem.ts)
