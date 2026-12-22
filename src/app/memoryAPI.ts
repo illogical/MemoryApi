@@ -25,7 +25,7 @@ const memoryRouter = Router();
 // POST /api/memories - Add a new memory
 memoryRouter.post('/memories', async (req: Request, res: Response) => {
     try {
-        const memory: Memory = req.body;
+        const memory: Memory = req.body ?? {};
 
         // Validate required fields
         if (!memory.Content) {
@@ -74,7 +74,7 @@ memoryRouter.get('/memories/category/:category', async (req: Request, res: Respo
 // POST /api/memories/search - Semantic search across memories
 memoryRouter.post('/memories/search', async (req: Request, res: Response) => {
     try {
-        const { query, category, limit } = req.body;
+        const { query, category, limit } = req.body ?? {};
 
         if (!query) {
             return res.status(400).json({ error: 'Query is required' });
@@ -118,7 +118,7 @@ memoryRouter.put('/memories/:id', async (req: Request, res: Response) => {
         if (typeof id !== 'string') {
             return res.status(400).json({ error: 'Invalid memory ID' });
         }
-        const updates: Partial<Memory> = req.body;
+        const updates: Partial<Memory> = req.body ?? {};
 
         await memorySystem.updateMemory(id, updates);
         res.json({ message: 'Memory updated successfully' });
@@ -280,7 +280,7 @@ memoryRouter.get('/memories/:id', async (req: Request, res: Response) => {
 // POST /api/memories/search-and-summarize - Semantic search and MCP summary
 memoryRouter.post('/memories/search-and-summarize', async (req: Request, res: Response) => {
     try {
-        const { query, category, limit, scoreThreshold, strategy, format } = req.body;
+        const { query, category, limit, scoreThreshold, strategy, format } = req.body ?? {};
         if (!query) {
             return res.status(400).json({ error: 'Query is required' });
         }

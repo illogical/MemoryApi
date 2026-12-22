@@ -12,7 +12,7 @@ const reviewService = new ReviewMemoriesService(memorySystem);
 // POST /api/review/queue - Add a new memory to the review queue (generates metadata)
 reviewRouter.post('/review/queue', async (req: Request, res: Response) => {
     try {
-        const memory: Memory = req.body;
+        const memory: Memory = req.body ?? {};
 
         // Validate required fields
         if (!memory.Content) {
@@ -53,7 +53,7 @@ reviewRouter.put('/review/queue/:id', async (req: Request, res: Response) => {
         if (typeof id !== 'string' || parsePositiveId(id) === undefined) {
             return res.status(400).json({ error: 'Invalid review queue ID' });
         }
-        const updates = req.body;
+        const updates = req.body ?? {};
 
         // Validate category if provided
         if (updates.Category && !Object.values(MemoryCategory).includes(updates.Category)) {
