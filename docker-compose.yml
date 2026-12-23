@@ -34,9 +34,10 @@ x-memoryapi: &memoryapi
 
 x-memoryapi-env: &memoryapi-env
   PORT: "17107"
-  # Ollama on the host until LMApi runs as svc:lmapi; then use
+  # Ollama on the host by default. To route through LMApi (its own container on
+  # host port 17100, svc:lmapi), set
   # MEMORYAPI_DOCKER_LLM_PROVIDER=lmapi and
-  # MEMORYAPI_DOCKER_LLM_HOST=http://host.docker.internal:17114.
+  # MEMORYAPI_DOCKER_LLM_HOST=http://host.docker.internal:17100.
   LLM_PROVIDER: ${MEMORYAPI_DOCKER_LLM_PROVIDER:-ollama}
   LLM_HOST: ${MEMORYAPI_DOCKER_LLM_HOST:-http://host.docker.internal:11434}
   LLM_MODEL: ${MEMORYAPI_DOCKER_LLM_MODEL:-granite4.1:8b}
