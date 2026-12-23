@@ -43,6 +43,20 @@
             margin-bottom: 30px;
         }
 
+        .queue-count {
+            display: inline-block;
+            vertical-align: middle;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 0.55em;
+        }
+
+        .queue-count[hidden] {
+            display: none;
+        }
+
         .container {
             max-width: 800px;
             margin: 0 auto;
@@ -610,7 +624,7 @@
             <div id="suggested-tags-list" class="tags-pill-list"></div>
         </div>
 
-        <h1>Memory Review Queue</h1>
+        <h1>Memory Review Queue <span id="queue-count" class="queue-count" role="status" hidden></span></h1>
         <div id="queue-container">
             <div class="loading">Loading queue...</div>
         </div>

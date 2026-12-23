@@ -18,7 +18,7 @@ This is the current roadmap and the only status list. Matt approved the order on
 - [x] **Reliable approval:** a memory is indexed first and marked stored last, so a failed approval stays in the queue. Edits, tools and projects are kept, and a failed save stops the commit.
 - [ ] **Deploy it:** rebuild both containers, then approve one development draft in the review UI and find it with a search.
 
-Verified on 2026-12-22 with 135 tests on Bun and Node, plus a propose, edit, approve and search run on the real test Qdrant, Neo4j and Ollama. The failed-save path in the browser has not been exercised.
+Verified on 2026-12-22 with 135 tests on Bun and Node, plus a propose, edit, approve and search run on the real test Qdrant, Neo4j and Ollama. The review page was also checked in a headless browser against a fake API: a failed save sends no approval and keeps the card.
 
 ### 2. Connect Hermes
 

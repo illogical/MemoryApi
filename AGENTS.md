@@ -88,6 +88,7 @@ bun run build          # tsc --noEmit + esbuild bundle to dist/
 
 bun run databases:up   # Qdrant + Neo4j via docker compose (separate project)
 bun run docker:up      # build + start both API containers: production 127.0.0.1:17112, development 127.0.0.1:17113
+bun run docker:dev     # hot reload for the development container; leave it running
 bun run seed:dev       # seed development
 bun run refresh:test   # reset + reseed test
 bun run verify:data-isolation
@@ -100,7 +101,7 @@ Every eval and test script is pinned to `MEMORY_DATA_ENV=test` through its packa
 
 **Runtime portability:** Bun is the runtime and package manager, but `src/` must not use Bun-only APIs (`Bun.serve`, `Bun.file`, `bun:sqlite`, `Bun.$`, imports from `bun:test`), so the built `dist/` still runs on Node (`bun run verify:distribution` checks this).
 
-**Deployment:** the API runs as two containers from one image: `memory` (production, `svc:memory`, 17112) and `memory-dev` (development, `svc:memory-dev`, 17113). The test environment has no container. Stop `memory-dev` before running host scripts that write development data. Never commit the tailnet name, Tailscale IPs or the tailnet policy file; write `<tailnet>`. Base URLs of this API belong in each caller's config, never hard-coded.
+**Deployment:** the API runs as two containers. Production runs the built bundle and needs a rebuild to change; development runs the source and hot-reloads while `docker:dev` is running. They are `memory` (production, `svc:memory`, 17112) and `memory-dev` (development, `svc:memory-dev`, 17113). The test environment has no container. Stop `memory-dev` before running host scripts that write development data. Never commit the tailnet name, Tailscale IPs or the tailnet policy file; write `<tailnet>`. Base URLs of this API belong in each caller's config, never hard-coded.
 
 ## Things to be careful about
 

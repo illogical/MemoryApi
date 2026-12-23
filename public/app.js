@@ -228,18 +228,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Keeps the heading count and the empty message in step with the cards on the page.
+    function refreshQueueState() {
+        const count = queueContainer.querySelectorAll('.memory-card').length;
+        const badge = document.getElementById('queue-count');
+        badge.textContent = count;
+        badge.hidden = false;
+        badge.setAttribute('aria-label', `${count} waiting for review`);
+
+        if (count === 0) {
+            queueContainer.innerHTML = '<div class="empty-queue">No memories in the review queue.</div>';
+        }
+    }
+
     function renderQueue(queue) {
         queueContainer.innerHTML = '';
-
-        if (queue.length === 0) {
-            queueContainer.innerHTML = '<div class="empty-queue">No memories in the review queue.</div>';
-            return;
-        }
 
         queue.forEach(item => {
             const card = createMemoryCard(item);
             queueContainer.appendChild(card);
         });
+        refreshQueueState();
 
         // Initial button state check
         updateCommitButtons();
@@ -575,10 +584,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const card = document.querySelector(`.memory-card[data-id="${id}"]`);
                 if (card) card.remove();
 
-                // Check if empty
-                if (document.querySelectorAll('.memory-card').length === 0) {
-                    queueContainer.innerHTML = '<div class="empty-queue">No memories in the review queue.</div>';
-                }
+                refreshQueueState();
             } else {
                 alert('Failed to commit memory.');
             }
@@ -597,10 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (res.ok) {
                 const card = document.querySelector(`.memory-card[data-id="${id}"]`);
                 if (card) card.remove();
-                // Check if empty
-                if (document.querySelectorAll('.memory-card').length === 0) {
-                    queueContainer.innerHTML = '<div class="empty-queue">No memories in the review queue.</div>';
-                }
+                refreshQueueState();
             } else {
                 alert('Failed to delete memory.');
             }

@@ -1,299 +1,1524 @@
 {
   "memories": [
     {
-      "content": "I do not enjoy cooking because I find it time-consuming and not rewarding enough.",
-      "description": "I'm not a fan of cooking due to its time-consuming nature and lack of personal satisfaction.",
+      "content": "I prefer a one-time purchase for a simple utility if the subscription adds nothing I use.",
+      "description": "Prefers paying once for basic utilities.",
       "category": "Preference",
       "tags": [
-        "Food",
+        "Software",
         "Avoid"
-      ]
+      ],
+      "tools": [],
+      "projects": []
     },
     {
-      "content": "I prefer working in the afternoons.",
-      "description": "Work time preference",
+      "content": "When two local models write equally good summaries, I pick the one that finishes sooner.",
+      "description": "Speed breaks ties on summary quality.",
       "category": "Preference",
       "tags": [
-        "Productivity"
-      ]
+        "Generative AI",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": []
     },
     {
-      "content": "My favorite programming language is C#",
-      "description": "Programming language preference",
+      "content": "I prefer small Git commits that each explain one change.",
+      "description": "Prefers focused Git commits.",
       "category": "Preference",
       "tags": [
         "Programming",
-        "Favorite"
+        "Workflow"
       ],
       "tools": [
-        "C#"
-      ]
+        "Git"
+      ],
+      "projects": []
     },
     {
-      "content": "I went to the VSLive conference in 2025 in Orlando.",
-      "description": "I went to the VSLive conference in 2025 in Orlando.",
-      "category": "Event",
-      "tags": [
-        "Work",
-        "Travel"
-      ]
-    },
-    {
-      "content": "My favorite cuisine is Mexican.",
-      "description": "Cuisine preference",
+      "content": "In Paper Kite I like the reading pane on the right, especially on wide screens.",
+      "description": "Prefers a right-hand reading pane on wide displays.",
       "category": "Preference",
       "tags": [
-        "Food",
-        "Favorite"
+        "UX",
+        "Design"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
       ]
     },
     {
-      "content": "I prefer reading science fiction and futuristic novels with an emphasis on advanced technology and space exploration and character development.",
-      "description": "Reading genre preference",
+      "content": "I like pytest for Python tests because I can read the assertions without looking up special matchers.",
+      "description": "Prefers pytest for readable assertions.",
+      "category": "Preference",
+      "tags": [
+        "Testing",
+        "Programming"
+      ],
+      "tools": [
+        "Python",
+        "pytest"
+      ],
+      "projects": []
+    },
+    {
+      "content": "I prefer to sketch a plan before opening the editor, even for a small feature.",
+      "description": "Plans features before coding.",
+      "category": "Preference",
+      "tags": [
+        "Workflow",
+        "Productivity"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I like keeping the Firefox bookmarks toolbar hidden until I open a new tab.",
+      "description": "Prefers bookmarks visible only on new tabs.",
+      "category": "Preference",
+      "tags": [
+        "Software",
+        "Customize"
+      ],
+      "tools": [
+        "Firefox"
+      ],
+      "projects": []
+    },
+    {
+      "content": "I want a voice assistant to wait for my signal before responding to a long thought.",
+      "description": "Prefers manual turn-taking during voice capture.",
+      "category": "Preference",
+      "tags": [
+        "Workflow",
+        "Generative AI"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "My favorite mysteries are the ones where the clues are all there on the first read.",
+      "description": "Favors mysteries with visible clues.",
       "category": "Preference",
       "tags": [
         "Book",
         "Favorite"
-      ]
+      ],
+      "tools": [],
+      "projects": []
     },
     {
-      "content": "Remember that FancyZones is my go-to free software tool/utility for window management on Windows. It is installed as part of Microsoft PowerToys. Hold Shift while dragging a window to see the zone layout and drop the window into a zone. Zones are easily customized in the PowerToys settings.",
-      "description": "Windows window management tool preference",
+      "content": "I check whether replacement parts are easy to buy before I choose a new gadget.",
+      "description": "Values spare part availability.",
       "category": "Preference",
       "tags": [
-        "Utility",
-        "Productivity",
-        "Customize",
-        "Software",
+        "Shopping",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I prefer cooperative puzzle games that let each player see different clues.",
+      "description": "Likes asymmetric cooperative puzzles.",
+      "category": "Preference",
+      "tags": [
+        "Video Game"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I skip recipes that need three pans on a weeknight.",
+      "description": "Avoids complicated weeknight cleanup.",
+      "category": "Preference",
+      "tags": [
+        "Food",
+        "Avoid"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "On train trips I prefer an e-reader to carrying several paperbacks.",
+      "description": "Prefers an e-reader for rail travel.",
+      "category": "Preference",
+      "tags": [
+        "Travel",
+        "Book"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "My favorite animated films use stop motion and handmade scenery.",
+      "description": "Favors handmade stop-motion films.",
+      "category": "Preference",
+      "tags": [
+        "Movie",
         "Favorite"
       ],
-      "tools": [
-        "FancyZones",
-        "PowerToys"
-      ]
+      "tools": [],
+      "projects": []
     },
     {
-      "content": "Magnet is my go-to software tool/utility for window management on MacOS. I like the iCloud settings sync and the Commands configuration for window drop zones, menu bar shortcuts and the maximize button options on hover.",
-      "description": "MacOS window management tool preference",
+      "content": "I prefer a series with self-contained episodes when I only have time to watch occasionally.",
+      "description": "Likes episodic shows for occasional viewing.",
       "category": "Preference",
       "tags": [
-        "Utility",
-        "Productivity",
-        "Customize",
-        "Software",
-        "Favorite"
+        "TV Show"
       ],
-      "tools": [
-        "Magnet"
-      ]
+      "tools": [],
+      "projects": []
     },
     {
-      "content": "I have been a computer geek since childhood and have always enjoyed tinkering with technology and learned my first programming languages such as C++, C#, JavaScript, and HTML. I no longer use C++ but still utilize the other languages for work and personal projects.",
-      "description": "Personal interest in technology and programming background",
+      "content": "I learn a new library best by modifying a tiny working example.",
+      "description": "Learns libraries by experimenting with examples.",
       "category": "Preference",
       "tags": [
-        "Programming",
         "Learning",
-        "Career"
+        "Programming"
       ],
-      "tools": [
-        "C#",
-        "JavaScript",
-        "HTML"
-      ]
+      "tools": [],
+      "projects": []
     },
     {
-      "content": "I enjoy using Visual Studio Code as my primary code editor for most programming tasks due to its extensive extension ecosystem, lightweight performance, and cross-platform support.",
-      "description": "Code editor preference",
-      "category": "Preference",
+      "content": "Lantern Shelf returns 25 results per page unless the client specifies a smaller page size.",
+      "description": "Lantern Shelf defaults to 25 results per page.",
+      "category": "Note",
       "tags": [
-        "Programming",
-        "Software",
-        "Favorite"
+        "API",
+        "Config"
       ],
-      "tools": [
-        "VS Code"
+      "tools": [],
+      "projects": [
+        "Lantern Shelf"
       ]
     },
     {
-      "content": "My preferred tech stack consists of Bun, Vite, TypeScript, and React.js. I like to structure projects so that both the API and web frontend can hot-reload automatically when my dev machine pulls the latest changes via git pull.",
-      "description": "Preferred tech stack with hot-reload dev workflow",
-      "category": "Preference",
+      "content": "Paper Kite sends approved reading notes to Lantern Shelf. Drafts stay in Paper Kite.",
+      "description": "Only approved notes reach Lantern Shelf.",
+      "category": "Note",
       "tags": [
-        "Programming",
-        "Config",
-        "Favorite",
-        "Productivity"
+        "Integration",
+        "Workflow"
       ],
-      "tools": [
-        "Bun",
-        "Vite",
-        "TypeScript",
-        "React"
+      "tools": [],
+      "projects": [
+        "Paper Kite",
+        "Lantern Shelf"
       ]
     },
     {
-      "content": "Prompt engineering tip: Ask the AI to 'think step by step' or 'reason through this before answering' to significantly improve accuracy on complex or multi-step tasks.",
-      "description": "Chain of thought prompting technique tip",
+      "content": "Copper Finch measures whether a summary keeps the original dates and names.",
+      "description": "Copper Finch checks dates and names in summaries.",
       "category": "Note",
-      "tags": [
-        "Tip",
-        "Prompt Engineering",
-        "Generative AI"
-      ]
-    },
-    {
-      "content": "Prompt engineering tip: Provide explicit context and constraints upfront; state your role, the desired output format, and any limits before describing the task itself.",
-      "description": "Prompt structure tip: context and constraints first",
-      "category": "Note",
-      "tags": [
-        "Tip",
-        "Prompt Engineering",
-        "Generative AI"
-      ]
-    },
-    {
-      "content": "Prompt engineering tip: Use delimiters such as triple backticks, XML tags, or ### headers to clearly separate instructions from content, preventing the model from conflating the two.",
-      "description": "Prompt tip: use delimiters to separate instructions from content",
-      "category": "Note",
-      "tags": [
-        "Tip",
-        "Prompt Engineering",
-        "Generative AI"
-      ]
-    },
-    {
-      "content": "Command+Space opens Raycast on Mac — my go-to launcher for app switching, quick calculations, clipboard history, and custom scripts.",
-      "description": "Raycast launcher keyboard shortcut on Mac",
-      "category": "Note",
-      "tags": [
-        "Shortcut",
-        "Utility",
-        "Productivity",
-        "Software"
-      ],
-      "tools": [
-        "Raycast"
-      ]
-    },
-    {
-      "content": "Shift+Ctrl+C takes a screenshot on both Mac and Windows.",
-      "description": "Cross-platform screenshot keyboard shortcut",
-      "category": "Note",
-      "tags": [
-        "Shortcut",
-        "Utility",
-        "Productivity"
-      ]
-    },
-    {
-      "content": "Ctrl+Space activates SuperWhisper for voice dictation — press once to start recording and again to stop and transcribe.",
-      "description": "SuperWhisper voice dictation keyboard shortcut",
-      "category": "Note",
-      "tags": [
-        "Shortcut",
-        "Utility",
-        "Productivity",
-        "Software"
-      ],
-      "tools": [
-        "SuperWhisper"
-      ]
-    },
-    {
-      "content": "Terminator 2: Judgment Day (1991) is one of my all-time favorite movies, an iconic sci-fi action film with groundbreaking visual effects and a memorable story about fate and sacrifice.",
-      "description": "Favorite movie: Terminator 2",
-      "category": "Preference",
-      "tags": [
-        "Movie",
-        "Favorite"
-      ]
-    },
-    {
-      "content": "Nothing But Trouble (1991) is a favorite cult classic dark comedy/horror film, surreal humor, a bizarre aesthetic, and an unforgettable cast.",
-      "description": "Favorite movie: Nothing But Trouble",
-      "category": "Preference",
-      "tags": [
-        "Movie",
-        "Favorite"
-      ]
-    },
-    {
-      "content": "Short Circuit (1986) is one of my favorite movies, a heartfelt sci-fi comedy featuring Johnny 5, a military robot that gains sentience and wants to live.",
-      "description": "Favorite movie: Short Circuit",
-      "category": "Preference",
-      "tags": [
-        "Movie",
-        "Favorite"
-      ]
-    },
-    {
-      "content": "Dark (Netflix, 2017-2020) is one of my favorite TV shows, a masterfully complex German sci-fi thriller involving time travel, interconnected family trees, and multiple timelines.",
-      "description": "Favorite TV show: Dark",
-      "category": "Preference",
-      "tags": [
-        "TV Show",
-        "Favorite"
-      ]
-    },
-    {
-      "content": "Breaking Bad (AMC, 2008-2013) is one of my favorite TV shows. Widely considered one of the greatest dramas ever made, following Walter White's transformation from chemistry teacher to drug kingpin.",
-      "description": "Favorite TV show: Breaking Bad",
-      "category": "Preference",
-      "tags": [
-        "TV Show",
-        "Favorite"
-      ]
-    },
-    {
-      "content": "The Office (NBC, 2005-2013) is one of my favorite TV shows. A mockumentary comedy about the everyday lives of office workers at Dunder Mifflin paper company in Scranton, PA. Loved the characters and humor.",
-      "description": "Favorite TV show: The Office",
-      "category": "Preference",
-      "tags": [
-        "TV Show",
-        "Favorite"
-      ]
-    },
-    {
-      "content": "I prefer Vitest for unit testing in TypeScript and JavaScript projects. My testing strategy covers three levels: unit tests, React component tests, and end-to-end tests.",
-      "description": "Testing framework and strategy preference",
-      "category": "Preference",
       "tags": [
         "Testing",
-        "Programming",
-        "Favorite"
+        "Generative AI"
       ],
-      "tools": [
-        "Vitest",
-        "TypeScript",
-        "JavaScript",
-        "React"
+      "tools": [],
+      "projects": [
+        "Copper Finch"
       ]
     },
     {
-      "content": "The 'deno' npm package allows you to run TypeScript directly without transpiling to JavaScript first, useful for scripts and CLI tools that don't need a build step.",
-      "description": "Deno npm package for running TypeScript without transpiling",
+      "content": "Lantern Shelf now stores the reading catalog in SQLite. The old CSV files are import sources only.",
+      "description": "SQLite is the current catalog store.",
+      "category": "Note",
+      "tags": [
+        "Software",
+        "Config"
+      ],
+      "tools": [
+        "SQLite"
+      ],
+      "projects": [
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "Ctrl+L focuses the address bar in Firefox on Windows.",
+      "description": "Firefox address bar shortcut on Windows.",
+      "category": "Note",
+      "tags": [
+        "Shortcut",
+        "Utility"
+      ],
+      "tools": [
+        "Firefox"
+      ],
+      "projects": []
+    },
+    {
+      "content": "My recording checklist is a battery check, a ten-second sound check and a playback check.",
+      "description": "Three checks before recording.",
+      "category": "Note",
+      "tags": [
+        "Workflow",
+        "Checklist"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "A small notch on the lid makes the orientation of a printed enclosure easier to feel in the dark.",
+      "description": "Tactile alignment mark for an enclosure.",
+      "category": "Note",
+      "tags": [
+        "Design",
+        "Tip"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I keep open questions at the end of a brainstorm so they stay separate from decisions.",
+      "description": "Separates questions from decisions in notes.",
+      "category": "Note",
+      "tags": [
+        "Productivity",
+        "Workflow"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "The Git reference manual is where I look up less common merge options.",
+      "description": "Reference for Git merge options.",
       "category": "Note",
       "tags": [
         "Resource",
-        "Programming",
-        "Tip"
+        "Learning"
       ],
       "tools": [
-        "TypeScript",
-        "Node.js"
+        "Git"
+      ],
+      "projects": []
+    },
+    {
+      "content": "A blank response counts as a failed case in Copper Finch, even if the request completed successfully.",
+      "description": "Empty answers fail the benchmark.",
+      "category": "Note",
+      "tags": [
+        "Testing",
+        "Debugging"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch"
       ]
     },
     {
-      "content": "Comparing gemma4 and qwen3.5 models for use in agent harnesses. Interested in evaluating their reasoning quality, tool use accuracy, and performance across different parameter sizes.",
-      "description": "Comparison of gemma4 vs qwen3.5 models for AI agent use cases",
+      "content": "Paper Kite checks for new recordings on startup and only while the inbox is open afterward.",
+      "description": "Recording scan schedule for Paper Kite.",
       "category": "Note",
       "tags": [
-        "Comparison",
-        "Generative AI",
-        "Research",
-        "Machine Learning"
+        "Automation",
+        "Config"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
       ]
+    },
+    {
+      "content": "The microphone icon in Paper Kite shows whether recording is active. It says nothing about transcription progress.",
+      "description": "Recording status is distinct from transcription status.",
+      "category": "Note",
+      "tags": [
+        "UX",
+        "Software"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "A median can hide a few very slow responses. I record the 95th percentile alongside it.",
+      "description": "Tracks typical and slow response times.",
+      "category": "Note",
+      "tags": [
+        "Data Science",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I match audiobook chapters to ebook chapter titles because page numbers change between editions.",
+      "description": "Uses titles to align book formats.",
+      "category": "Note",
+      "tags": [
+        "Book",
+        "Workflow"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "My racing profile has steering assists off and the driving line on for corners only.",
+      "description": "Racing assist configuration.",
+      "category": "Note",
+      "tags": [
+        "Video Game",
+        "Config"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "My workshop log records the material, print settings and fit of each prototype.",
+      "description": "Workshop log fields.",
+      "category": "Note",
+      "tags": [
+        "Workflow",
+        "Notes"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Maybe Paper Kite could suggest related books from Lantern Shelf while I review a transcript.",
+      "description": "Proposed book suggestions during transcript review.",
+      "category": "Idea",
+      "tags": [
+        "Automation",
+        "Integration"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite",
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "What if Copper Finch compared a small local model against a larger one on the same noisy transcripts?",
+      "description": "Possible paired model test on noisy speech.",
+      "category": "Idea",
+      "tags": [
+        "Testing",
+        "Machine Learning"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch"
+      ]
+    },
+    {
+      "content": "I might add a large push-to-talk button to Paper Kite for people using gloves.",
+      "description": "Possible glove-friendly recording control.",
+      "category": "Idea",
+      "tags": [
+        "UX",
+        "Design"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "An assistant could flag two notes that disagree and let me choose whether one replaces the other.",
+      "description": "Proposed human review of conflicting notes.",
+      "category": "Idea",
+      "tags": [
+        "Generative AI",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I am considering a read-only API that would let Copper Finch test searches against a sample Lantern Shelf catalog.",
+      "description": "Possible catalog search test integration.",
+      "category": "Idea",
+      "tags": [
+        "Integration",
+        "API"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch",
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "I might learn Python by building a small command-line unit converter.",
+      "description": "Unit converter as a Python learning project.",
+      "category": "Idea",
+      "tags": [
+        "Programming",
+        "Learning"
+      ],
+      "tools": [
+        "Python"
+      ],
+      "projects": []
+    },
+    {
+      "content": "A weekly digest could collect questions that appeared in several brainstorms without an answer.",
+      "description": "Possible digest of recurring open questions.",
+      "category": "Idea",
+      "tags": [
+        "Automation",
+        "Productivity"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I could print a snap-on stand that holds a speakerphone at two angles.",
+      "description": "Adjustable speakerphone stand concept.",
+      "category": "Idea",
+      "tags": [
+        "Design",
+        "Customize"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "A price tracker that includes replacement filters could show which appliance costs less over three years.",
+      "description": "Compare long-term appliance costs.",
+      "category": "Idea",
+      "tags": [
+        "Shopping",
+        "Comparison"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "For a future rail trip I might plan a route around independent bookstores.",
+      "description": "Bookstore-themed train trip.",
+      "category": "Idea",
+      "tags": [
+        "Travel",
+        "Plan"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "A puzzle game where players trade sounds instead of seeing a map might be fun.",
+      "description": "Sound-based cooperative game concept.",
+      "category": "Idea",
+      "tags": [
+        "Video Game",
+        "Inspiration"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "We could build a cardboard robot arm together to learn how linkages work.",
+      "description": "Family linkage experiment.",
+      "category": "Idea",
+      "tags": [
+        "Learning",
+        "Family"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I wonder whether caching cover thumbnails would make Lantern Shelf scroll more smoothly.",
+      "description": "Possible thumbnail cache for smoother scrolling.",
+      "category": "Idea",
+      "tags": [
+        "Software",
+        "Optimization"
+      ],
+      "tools": [],
+      "projects": [
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "An e-reader mode that hides all controls except page turns could help with distraction-free reading.",
+      "description": "Minimal reading mode idea.",
+      "category": "Idea",
+      "tags": [
+        "Book",
+        "UX"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Could a local model recognize when a speaker is brainstorming rather than making a commitment?",
+      "description": "Research question about detecting tentative speech.",
+      "category": "Idea",
+      "tags": [
+        "Generative AI",
+        "Research"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I might add a reason field to decision notes so future reviewers know why an option was rejected.",
+      "description": "Capture rationale for rejected options.",
+      "category": "Idea",
+      "tags": [
+        "Workflow",
+        "Improve"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Before the database migration, Lantern Shelf kept the whole catalog in CSV files for two releases.",
+      "description": "Earlier CSV catalog storage.",
+      "category": "History",
+      "tags": [
+        "Software",
+        "Workflow"
+      ],
+      "tools": [],
+      "projects": [
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "I learned JavaScript by modifying browser demos long before I started writing server code.",
+      "description": "Early JavaScript learning path.",
+      "category": "History",
+      "tags": [
+        "Programming",
+        "Learning"
+      ],
+      "tools": [
+        "JavaScript"
+      ],
+      "projects": []
+    },
+    {
+      "content": "For several years I kept a single running task list. Later I switched to a separate list for each project.",
+      "description": "Moved from one task list to several.",
+      "category": "History",
+      "tags": [
+        "Workflow",
+        "Productivity"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "The earliest Copper Finch runs measured speed alone. Later versions added answer quality to the report.",
+      "description": "Benchmark evolved beyond speed.",
+      "category": "History",
+      "tags": [
+        "Testing",
+        "Generative AI"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch"
+      ]
+    },
+    {
+      "content": "I used to install each development service directly on my laptop before moving them into Docker containers.",
+      "description": "Earlier move to containerized development.",
+      "category": "History",
+      "tags": [
+        "Config",
+        "Software"
+      ],
+      "tools": [
+        "Docker"
+      ],
+      "projects": []
+    },
+    {
+      "content": "I mostly read paperbacks until audiobooks became part of my commute.",
+      "description": "Shift toward audio during travel.",
+      "category": "History",
+      "tags": [
+        "Book"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Early versions of Paper Kite sent every transcript to the review queue, including empty recordings.",
+      "description": "Earlier handling of empty recordings.",
+      "category": "History",
+      "tags": [
+        "Workflow",
+        "Software"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "I spent my first few years in software maintaining desktop tools before moving into web development.",
+      "description": "Career shift from desktop to web software.",
+      "category": "History",
+      "tags": [
+        "Career",
+        "Work"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I used to run the entire test suite manually before every release. Eventually the build server took over.",
+      "description": "Release checks moved to automation.",
+      "category": "History",
+      "tags": [
+        "Automation",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I started with arcade racers and only got interested in driving simulators much later.",
+      "description": "Racing game interests over time.",
+      "category": "History",
+      "tags": [
+        "Video Game"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "My first printed cases relied on glue. After a few repairs I switched to removable screws.",
+      "description": "Enclosure design evolved for repair.",
+      "category": "History",
+      "tags": [
+        "Design",
+        "Learning"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I used to plan every stop in advance, but over time I started leaving the last day of a trip open.",
+      "description": "More flexible trip planning over time.",
+      "category": "History",
+      "tags": [
+        "Travel"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Before I learned Git, I kept numbered folders for successive versions of my programs.",
+      "description": "Earlier manual version tracking.",
+      "category": "History",
+      "tags": [
+        "Software",
+        "Workflow"
+      ],
+      "tools": [
+        "Git"
+      ],
+      "projects": []
+    },
+    {
+      "content": "My earliest experiments used only synthetic text. Later I added a separate set of manually reviewed examples.",
+      "description": "Evolution of model evaluation data.",
+      "category": "History",
+      "tags": [
+        "Machine Learning",
+        "Research"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "When I first tried voice notes I transcribed everything by hand. Eventually I started reviewing automatic transcripts instead.",
+      "description": "Transition to assisted transcription.",
+      "category": "History",
+      "tags": [
+        "Productivity",
+        "Workflow"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "For years our family kept recipes on index cards before we assembled a shared cookbook.",
+      "description": "Family recipe archive history.",
+      "category": "History",
+      "tags": [
+        "Food",
+        "Family"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "On March 6, 2025, the Lantern Shelf catalog migration to SQLite finished.",
+      "description": "Catalog migration completed March 6, 2025.",
+      "category": "Event",
+      "tags": [
+        "Deployment",
+        "Software"
+      ],
+      "tools": [
+        "SQLite"
+      ],
+      "projects": [
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "On April 2, 2025, Copper Finch completed its first overnight comparison of two summarizers.",
+      "description": "First overnight summarizer comparison on April 2, 2025.",
+      "category": "Event",
+      "tags": [
+        "Testing",
+        "Generative AI"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch"
+      ]
+    },
+    {
+      "content": "At the spring demo, three volunteers tried the Paper Kite recording screen for the first time.",
+      "description": "First volunteer trial of the recording screen.",
+      "category": "Event",
+      "tags": [
+        "UX",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "I finished a weekend workshop on Python generators in May 2025.",
+      "description": "Completed a Python generators workshop in May 2025.",
+      "category": "Event",
+      "tags": [
+        "Learning",
+        "Programming"
+      ],
+      "tools": [
+        "Python"
+      ],
+      "projects": []
+    },
+    {
+      "content": "At Tuesday’s design review the team chose a single-column layout for small screens.",
+      "description": "Team selected a mobile layout on Tuesday.",
+      "category": "Event",
+      "tags": [
+        "Work",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I visited a railway museum during the autumn maker festival.",
+      "description": "Railway museum visit during the festival.",
+      "category": "Event",
+      "tags": [
+        "Travel",
+        "Learning"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "The first printed speaker stand tipped over during the vibration test yesterday.",
+      "description": "Prototype failed yesterday’s vibration test.",
+      "category": "Event",
+      "tags": [
+        "Design",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "The nightly build published its first automated test report on June 12, 2025.",
+      "description": "First automated nightly report on June 12, 2025.",
+      "category": "Event",
+      "tags": [
+        "Automation",
+        "Deployment"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "We held our first family book swap last Saturday.",
+      "description": "First family book exchange last Saturday.",
+      "category": "Event",
+      "tags": [
+        "Book",
+        "Family"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I completed my first full simulated endurance race on Sunday.",
+      "description": "First completed simulated endurance race on Sunday.",
+      "category": "Event",
+      "tags": [
+        "Video Game"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I gave my first public talk on software maintenance at a community meetup in 2024.",
+      "description": "First maintenance talk in 2024.",
+      "category": "Event",
+      "tags": [
+        "Career",
+        "Learning"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "The Paper Kite team reproduced the missing waveform bug during yesterday’s demo.",
+      "description": "Waveform issue reproduced at yesterday’s demo.",
+      "category": "Event",
+      "tags": [
+        "Debugging",
+        "Software"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "On July 9, 2025, an approved note reached Lantern Shelf from Paper Kite in the first end-to-end trial.",
+      "description": "First successful note transfer on July 9, 2025.",
+      "category": "Event",
+      "tags": [
+        "Integration",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite",
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "I saw a restored silent film at an outdoor screening last summer.",
+      "description": "Outdoor silent film screening last summer.",
+      "category": "Event",
+      "tags": [
+        "Movie"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I attended a bread-making class on the opening day of the food fair.",
+      "description": "Bread class at the fair opening.",
+      "category": "Event",
+      "tags": [
+        "Food",
+        "Learning"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "I bought a set of calipers at the makers’ market last month.",
+      "description": "Caliper purchase last month.",
+      "category": "Event",
+      "tags": [
+        "Shopping",
+        "Design"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Remind me to review the failed Copper Finch cases before the next model comparison.",
+      "description": "Review failures before comparing models again.",
+      "category": "Reminder",
+      "tags": [
+        "Review",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch"
+      ]
+    },
+    {
+      "content": "After the next Paper Kite trial, ask the volunteers whether they noticed the recording indicator.",
+      "description": "Follow up on recording indicator visibility.",
+      "category": "Reminder",
+      "tags": [
+        "Follow Up",
+        "UX"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "Before the next release, update the Lantern Shelf help page to explain the new catalog format.",
+      "description": "Update catalog help before release.",
+      "category": "Reminder",
+      "tags": [
+        "Update",
+        "Software"
+      ],
+      "tools": [],
+      "projects": [
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "Add spare felt pads to my next hardware store shopping list.",
+      "description": "Buy spare felt pads on the next trip.",
+      "category": "Reminder",
+      "tags": [
+        "Shopping",
+        "To Do"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Remind me on Saturday to read the article about tactile controls.",
+      "description": "Read the tactile controls article Saturday.",
+      "category": "Reminder",
+      "tags": [
+        "Read Later",
+        "Learning"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Save the enclosure design tutorial to watch after the prototype review.",
+      "description": "Watch enclosure tutorial after review.",
+      "category": "Reminder",
+      "tags": [
+        "Watch Later",
+        "Design"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Remind me to confirm the bicycle repair appointment two days beforehand.",
+      "description": "Confirm bicycle service two days ahead.",
+      "category": "Reminder",
+      "tags": [
+        "Appointment",
+        "Follow Up"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Before leaving for the station, check my ticket, charger and headphones.",
+      "description": "Check three items before leaving for the train.",
+      "category": "Reminder",
+      "tags": [
+        "Travel",
+        "Checklist"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Next weekend, return the borrowed picture books to my cousin.",
+      "description": "Return family books next weekend.",
+      "category": "Reminder",
+      "tags": [
+        "Family",
+        "Book"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "At the end of each month, review the decisions that still lack a written reason.",
+      "description": "Monthly review of missing decision rationale.",
+      "category": "Reminder",
+      "tags": [
+        "Workflow",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Run the offline startup test before publishing the next build.",
+      "description": "Check offline startup before publication.",
+      "category": "Reminder",
+      "tags": [
+        "Testing",
+        "Deployment"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Set a reminder for Sunday morning to start the bread dough.",
+      "description": "Start dough Sunday morning.",
+      "category": "Reminder",
+      "tags": [
+        "Food",
+        "To Do"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "When the next Paper Kite prototype arrives, measure the button spacing.",
+      "description": "Measure button spacing on prototype arrival.",
+      "category": "Reminder",
+      "tags": [
+        "Project",
+        "Follow Up"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "Before choosing a local model, compare its memory use with the current baseline.",
+      "description": "Compare memory use before model selection.",
+      "category": "Reminder",
+      "tags": [
+        "Research",
+        "Comparison"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Every Friday afternoon, clear the completed items from my scratch list.",
+      "description": "Weekly scratch list cleanup.",
+      "category": "Reminder",
+      "tags": [
+        "Productivity",
+        "To Do"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Remind me to check the microphone input level before the next recording session.",
+      "description": "Check input level before recording.",
+      "category": "Reminder",
+      "tags": [
+        "Config",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Summarize the supplied transcript in three sentences. Keep dates exact and mark unresolved questions.",
+      "description": "Transcript summary with dates and open questions.",
+      "category": "Prompt",
+      "tags": [
+        "Summary",
+        "Prompt Engineering"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Compare the two proposals in a table with columns for effort, reversibility and unknowns.",
+      "description": "Proposal comparison template.",
+      "category": "Prompt",
+      "tags": [
+        "Comparison",
+        "Template"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Review this patch for behavior changes. For each concern, identify a test that would expose it.",
+      "description": "Patch review with targeted tests.",
+      "category": "Prompt",
+      "tags": [
+        "Review",
+        "Programming"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Turn these rough notes into a draft decision record. Leave the decision blank if nobody agreed.",
+      "description": "Draft decision record without assumed consensus.",
+      "category": "Prompt",
+      "tags": [
+        "Draft",
+        "Workflow"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "For each Copper Finch response, quote the claim that lacks support in the supplied evidence. Return an empty list if all claims are supported.",
+      "description": "Identify unsupported claims in benchmark responses.",
+      "category": "Prompt",
+      "tags": [
+        "Testing",
+        "Prompt Engineering"
+      ],
+      "tools": [],
+      "projects": [
+        "Copper Finch"
+      ]
+    },
+    {
+      "content": "Write a two-sentence Lantern Shelf catalog description using only the supplied jacket text. Avoid spoilers.",
+      "description": "Spoiler-free catalog description.",
+      "category": "Prompt",
+      "tags": [
+        "Book",
+        "Summary"
+      ],
+      "tools": [],
+      "projects": [
+        "Lantern Shelf"
+      ]
+    },
+    {
+      "content": "Suggest three short labels for the Paper Kite pause button. Each label must fit on one line.",
+      "description": "Single-line pause button labels.",
+      "category": "Prompt",
+      "tags": [
+        "UX",
+        "Design"
+      ],
+      "tools": [],
+      "projects": [
+        "Paper Kite"
+      ]
+    },
+    {
+      "content": "Explain this Python function to a beginner using one example input and its expected output.",
+      "description": "Beginner explanation with a worked example.",
+      "category": "Prompt",
+      "tags": [
+        "Learning",
+        "Programming"
+      ],
+      "tools": [
+        "Python"
+      ],
+      "projects": []
+    },
+    {
+      "content": "Break this project proposal into independently testable milestones and identify the first dependency.",
+      "description": "Milestone plan with dependencies.",
+      "category": "Prompt",
+      "tags": [
+        "Plan",
+        "Project"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "List the claims in this report that need a source. Do not invent references.",
+      "description": "Flag missing citations.",
+      "category": "Prompt",
+      "tags": [
+        "Research",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Use the supplied timetable to propose a train itinerary with at most one change.",
+      "description": "Rail itinerary with one transfer at most.",
+      "category": "Prompt",
+      "tags": [
+        "Travel",
+        "Plan"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Condense the attached error log into symptoms, likely causes and missing evidence. Label guesses explicitly.",
+      "description": "Diagnostic summary distinguishing guesses.",
+      "category": "Prompt",
+      "tags": [
+        "Debugging",
+        "Summary"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Rewrite the following request in four different ways without changing its intended answer.",
+      "description": "Equivalent test prompt variants.",
+      "category": "Prompt",
+      "tags": [
+        "Prompt Engineering",
+        "Testing"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Convert the release notes into a checklist and separate required steps from optional ones.",
+      "description": "Release checklist by necessity.",
+      "category": "Prompt",
+      "tags": [
+        "Workflow",
+        "Checklist"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Classify each statement as a confirmed fact, a tentative idea or a rejected option. Include the supporting phrase.",
+      "description": "Evidence-based statement classification.",
+      "category": "Prompt",
+      "tags": [
+        "Generative AI",
+        "Review"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "Using only the listed ingredients, suggest two lunches and state which ingredients each uses.",
+      "description": "Two lunch suggestions from a fixed pantry.",
+      "category": "Prompt",
+      "tags": [
+        "Food",
+        "Template"
+      ],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "content": "git log --oneline -5",
+      "description": "Show the five most recent Git commits.",
+      "category": "Snippet",
+      "tags": [
+        "Command",
+        "Programming"
+      ],
+      "tools": [
+        "Git"
+      ],
+      "projects": []
+    },
+    {
+      "content": "git diff --stat",
+      "description": "Show a summary of unstaged changes.",
+      "category": "Snippet",
+      "tags": [
+        "Command",
+        "Review"
+      ],
+      "tools": [
+        "Git"
+      ],
+      "projects": []
+    },
+    {
+      "content": "pytest -q -k pagination",
+      "description": "Run pagination tests quietly.",
+      "category": "Snippet",
+      "tags": [
+        "Command",
+        "Testing"
+      ],
+      "tools": [
+        "pytest"
+      ],
+      "projects": []
+    },
+    {
+      "content": "docker compose ps",
+      "description": "List services in the current Compose project.",
+      "category": "Snippet",
+      "tags": [
+        "Command",
+        "Software"
+      ],
+      "tools": [
+        "Docker"
+      ],
+      "projects": []
+    },
+    {
+      "content": "from statistics import median\nmedian([14, 8, 11])",
+      "description": "Compute the median of three values in Python.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Data Science"
+      ],
+      "tools": [
+        "Python"
+      ],
+      "projects": []
+    },
+    {
+      "content": "from pathlib import Path\nPath(\"draft.txt\").suffix",
+      "description": "Read a filename extension in Python.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Utility"
+      ],
+      "tools": [
+        "Python"
+      ],
+      "projects": []
+    },
+    {
+      "content": "assert \"  Sample  \".strip() == \"Sample\"",
+      "description": "Check whitespace trimming in Python.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Testing"
+      ],
+      "tools": [
+        "Python"
+      ],
+      "projects": []
+    },
+    {
+      "content": "type DisplayMode = \"compact\" | \"expanded\";",
+      "description": "TypeScript union of display modes.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Config"
+      ],
+      "tools": [
+        "TypeScript"
+      ],
+      "projects": []
+    },
+    {
+      "content": "const uniqueTags = [...new Set([\"book\", \"book\", \"film\"])];",
+      "description": "Deduplicate tags in JavaScript.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Optimization"
+      ],
+      "tools": [
+        "JavaScript"
+      ],
+      "projects": []
+    },
+    {
+      "content": "const params = new URLSearchParams({ page: \"2\", limit: \"10\" });",
+      "description": "Build pagination parameters in JavaScript.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "API"
+      ],
+      "tools": [
+        "JavaScript"
+      ],
+      "projects": []
+    },
+    {
+      "content": ".reading-pane { max-width: 65ch; margin-inline: auto; }",
+      "description": "Center a reading column with a character-based width.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "UX"
+      ],
+      "tools": [
+        "CSS"
+      ],
+      "projects": []
+    },
+    {
+      "content": "<button type=\"button\" aria-label=\"Pause recording\">Pause</button>",
+      "description": "Accessible HTML pause control.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "UX"
+      ],
+      "tools": [
+        "HTML"
+      ],
+      "projects": []
+    },
+    {
+      "content": "SELECT category, COUNT(*) AS total FROM examples GROUP BY category;",
+      "description": "Count examples by category in SQL.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Testing"
+      ],
+      "tools": [
+        "SQL"
+      ],
+      "projects": []
+    },
+    {
+      "content": "SELECT title FROM books WHERE finished = 0 ORDER BY title;",
+      "description": "List unfinished books alphabetically in SQL.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Software"
+      ],
+      "tools": [
+        "SQL"
+      ],
+      "projects": []
+    },
+    {
+      "content": "{\"theme\":\"system\",\"fontScale\":1.2}",
+      "description": "JSON settings for system theme and enlarged text.",
+      "category": "Snippet",
+      "tags": [
+        "Config",
+        "Template"
+      ],
+      "tools": [
+        "JSON"
+      ],
+      "projects": []
+    },
+    {
+      "content": "var titles = new[] { \"Dawn\", \"Dusk\" };\nvar label = string.Join(\", \", titles);",
+      "description": "Join two titles into a single C# string.",
+      "category": "Snippet",
+      "tags": [
+        "Programming",
+        "Utility"
+      ],
+      "tools": [
+        "C#"
+      ],
+      "projects": []
     }
   ]
 }

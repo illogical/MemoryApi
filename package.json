@@ -36,6 +36,7 @@
     "start:node": "node dist/index.js",
     "test:node": "cross-env MEMORY_DATA_ENV=test MEMORY_TEST_RUN_TYPE=unit node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "docker:up": "docker compose up -d --build",
+    "docker:dev": "docker compose watch memory-dev",
     "docker:down": "docker compose down",
     "docker:ps": "docker compose ps"
   },

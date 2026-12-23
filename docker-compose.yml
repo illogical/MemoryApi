@@ -1,7 +1,8 @@
-# Production: rebuild-to-deploy, no source bind mounts.
-#   docker compose up -d --build        (bun run docker:up)
+# Production is rebuild-to-deploy. Development runs the source and hot-reloads.
+#   docker compose up -d --build        (bun run docker:up)   both containers
+#   docker compose watch memory-dev     (bun run docker:dev)  live changes, leave running
 #
-# Two containers from one image, one data environment each:
+# Two containers, one data environment each:
 #   memory      MEMORY_DATA_ENV=production   127.0.0.1:17112  svc:memory
 #   memory-dev  MEMORY_DATA_ENV=development  127.0.0.1:17113  svc:memory-dev
 # One process can't serve both: config and MemoryRAGSystem are import-time
@@ -68,6 +69,41 @@ services:
 
   memory-dev:
     <<: *memoryapi
+    build:
+      context: .
+      target: dev
+    # Its own tag, so a development build never replaces the production image.
+    image: memoryapi:dev
+    # Compose Watch copies saved files into the container. Bind mounts would not do:
+    # file-change events from a Windows host do not reliably reach the container.
+    develop:
+      watch:
+        # Served from disk: refresh the browser.
+        - action: sync
+          path: ./public
+          target: /app/public
+          initial_sync: true
+        # Code: bun --watch restarts the server.
+        - action: sync
+          path: ./src
+          target: /app/src
+          initial_sync: true
+          ignore:
+            - prompts/
+            - samples/
+        # Read at runtime and cached, not imported, so bun --watch can't see them.
+        - action: sync+restart
+          path: ./src/prompts
+          target: /app/src/prompts
+          initial_sync: true
+        - action: sync+restart
+          path: ./src/samples
+          target: /app/src/samples
+          initial_sync: true
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./bun.lock
     ports:
       - "127.0.0.1:${MEMORYAPI_DEV_HOST_PORT:-17113}:17107"
     environment:

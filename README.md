@@ -21,7 +21,11 @@ Keep the API behind a trusted local boundary. The standalone router includes adm
 
 ## Running as a container behind a Tailscale Service
 
-MemoryApi runs as two Docker containers on Bun, built from one image ([docker-compose.yml](docker-compose.yml)). Each is published on loopback only and exposed as its own Tailscale Service, advertised by the host, which is tagged `tag:dev-service-host`. The containers hold no Tailscale credentials. Details, decisions and the caller inventory are in [the standalone deployment plan](docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md). HomeBase hosting was retired on 2026-12-22.
+MemoryApi runs as two Docker containers on Bun ([docker-compose.yml](docker-compose.yml)). Production runs the built bundle. Development runs the source.
+
+For live changes in development, leave `bun run docker:dev` running. It copies saved files into `memory-dev`: refresh the browser for `public/`, while `src/` changes restart the server and dependency changes rebuild the image. Production changes only when you run `docker compose up -d --build memory`.
+
+Each is published on loopback only and exposed as its own Tailscale Service, advertised by the host, which is tagged `tag:dev-service-host`. The containers hold no Tailscale credentials. Details, decisions and the caller inventory are in [the standalone deployment plan](docs/plans/2026-12-22-standalone-bun-docker-tailscale-service.md). HomeBase hosting was retired on 2026-12-22.
 
 | Container | Data environment | Loopback port | Tailscale Service |
 |---|---|---|---|
