@@ -3,7 +3,7 @@ type: implementation-plan
 title: "MemoryApi: retire HomeBase, move to Bun, run as its own containers behind Tailscale Services"
 description: "Plan to remove the HomeBase adapter, switch the runtime and package manager to Bun, and deploy MemoryApi as two loopback-only Docker containers (production and development) advertised as svc:memory and svc:memory-dev."
 tags: [Plan, Deployment, Software]
-status: in-progress  # done except phase 4 (policy + tailscale serve), creating production, and the cross-repo follow-ups
+status: in-progress  # merged to main; see "Remaining after the merge"
 owner: "Matt / Agent"
 created: 2026-12-22
 updated: 2026-12-22
@@ -43,7 +43,7 @@ this plan makes so the work can proceed. Each is a single setting and is easy to
 | App compose project | `name: memoryapi-api` | Both compose files live in this folder. Without an explicit name, both default to the project `memoryapi`, and each `up`/`down` would treat the other's containers as orphans. |
 | Container → databases | **Shared Docker network `memoryapi`** (Matt, 2026-12-22). The database compose project names its default network `memoryapi`. The API compose joins it as `external` and uses container names (`memoryapi-qdrant:6333`, `memoryapi-neo4j-prod:7687`, `memoryapi-neo4j-dev:7687`). | This doesn't depend on Docker Desktop's loopback forwarding. Host-side tests keep using the loopback ports. Start the databases before the API. Switching to the named network meant recreating the database containers once; the named volumes were kept. |
 | Container → inference | `host.docker.internal` (Docker Desktop), set in the compose `environment`, not in `.env` | Ollama and LMApi run on the host. In a container, `localhost` is the container itself. |
-| Inference provider | **default** Ollama on the host (`http://host.docker.internal:11434`), until LMApi ships as `svc:lmapi`. Then use `LLM_PROVIDER=lmapi` and `LLM_HOST=http://host.docker.internal:17114`. | LMApi is not running today, so the old HomeBase route (`/lmapi` on HomeBase's port) is gone. Ollama is running. Both values are compose variables. |
+| Inference provider | **default** Ollama on the host (`http://host.docker.internal:11434`), until LMApi ships as `svc:lmapi`. Then use `LLM_PROVIDER=lmapi` and `LLM_HOST=http://host.docker.internal:17100`. | LMApi is not running today, so the old HomeBase route (`/lmapi` on HomeBase's port) is gone. Ollama is running. Both values are compose variables. |
 | Production writes | `MEMORY_ALLOW_PRODUCTION_WRITES` for `memory` comes from `MEMORYAPI_DOCKER_ALLOW_PRODUCTION_WRITES` in `.env` and defaults to `false`. It is hard-coded to `false` for `memory-dev`. | Without the opt-in, `sqlService` opens production read-only and won't create it. Production didn't exist on 2026-12-22 (no `data/prod/`, no `memoryapi_prod_memories` collection), so `memory` reports 503 until Matt opts in and creates or seeds it. HomeBase never set `MEMORY_DATA_ENV`, so its SQLite file holds development data. |
 | SQLite location | Each container bind-mounts only its own folder: `./data/prod` → `/app/data/prod`, `./data/dev` → `/app/data/dev`. | Host scripts use the same files, so the SQLite history and the Qdrant collection stay in step. A container can't touch another environment's file. Rule: don't run host scripts against an environment while its container is up (stop `memory-dev` before `seed:dev`, `reset:dev` or `refresh:dev`), so SQLite has one writer. |
 | Health | New `GET /api/health`: **200** when SQL and vector are reachable (`ok`, or `degraded` if graph or inference is down); **503** otherwise. Each check has a 3 s limit. This route backs the Dockerfile `HEALTHCHECK`. | AGENTS.md: Neo4j is optional and must never become a hard dependency, and the old `getHealth()` treated a missing graph as not ready. Search needs embeddings and Qdrant, not the ingestion models. Inference readiness is also a flag set once at startup, so it can't recover by itself. A permanent 503 would only make the container look broken. That non-recovering flag is a follow-up. |
@@ -137,6 +137,17 @@ Open WebUI config and no agent MCP config point at MemoryApi over HTTP. The MCP 
 - `https://memory.<tailnet>.ts.net/api/health` and `https://memory-dev.<tailnet>.ts.net/api/health` answer from another tailnet device.
 - No HomeBase references remain in code. The docs mark HomeBase as retired.
 - `bun run test` and `npm run test:node` both pass. The memory comparison is recorded below.
+
+## Remaining after the merge
+
+- [ ] Phase 4: apply the policy additions, define `svc:memory` and `svc:memory-dev`, then run `tailscale serve`. Neither service was being served on 2026-12-22.
+- [ ] Add both services to the AgentVault registry table.
+- [ ] Follow up on the SourceManager and HomeBase entries in the caller inventory.
+- [ ] Pin the Qdrant image or upgrade `@qdrant/js-client-rest`.
+- [ ] Make the inference readiness flag recover without a restart.
+
+Production was created on 2026-12-22, after the checks recorded below, and holds 26 memories.
+`/api/health` on `127.0.0.1:17112` now returns 200. LMApi runs on port 17100; VaultView uses 17114.
 
 ## Results
 

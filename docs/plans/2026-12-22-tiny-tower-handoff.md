@@ -42,10 +42,10 @@ Read [AGENTS.md](../../AGENTS.md), [docs/AI_AGENTS.md](../AI_AGENTS.md) and this
    - `EMBEDDING_MODEL=nomic-embed-text:v1.5`
 
    Ask Matt which model to use if it's unclear.
-4. Run `npm ci`, `npm run databases:up`, `npm test`, `npm run build`.
+4. Run `bun install --frozen-lockfile`, `bun run databases:up`, `bun run test`, `bun run build`.
 5. Start a test instance:
    ```
-   MEMORY_DATA_ENV=test MEMORY_ALLOW_PRODUCTION_WRITES=false MEMORYAPI_BIND_HOST=127.0.0.1 PORT=17108 npm run api
+   MEMORY_DATA_ENV=test MEMORY_ALLOW_PRODUCTION_WRITES=false MEMORYAPI_BIND_HOST=127.0.0.1 PORT=17108 bun run api
    ```
    Then check `GET /api/status` and `GET /api/status/model-provider`. Both inference and embedding should report active. This is Hermes pilot step P1 in [the pilot doc](2026-12-11-hermes-memoryapi-pilot.md). Use the review UI to approve one synthetic test fact, then search for it.
 6. **Find the real production SQLite file.** `.env.example` says `./data/prod/memory.db`, but the Dec 21 doc found 26 production rows in `data/memory.db` with the invalid status `Reviewed`. Inspect them read-only, report counts only, and don't change anything.
@@ -78,7 +78,7 @@ Read [AGENTS.md](../../AGENTS.md), [docs/AI_AGENTS.md](../AI_AGENTS.md) and this
   - Bind to the LAN/Tailnet address.
   - Add `MEMORYAPI_AGENT_TOKEN`. A bearer with it may call only `POST /api/memories/search`, `GET /api/memories/:id`, `POST /api/review/queue` and the status routes.
   - All other routes are allowed from loopback only. Use the review UI on Tiny-Tower or through a port forward.
-  - Put the middleware in `buildRouter()` in `src/app/index.ts`, so standalone and HomeBase behave the same.
+  - Put the middleware in `buildRouter()` in `src/app/index.ts`, so it covers every route. HomeBase is retired.
 - **N5 · Hermes helper.**
   - Allow `http://` for Tailnet (100.64.0.0/10) and private LAN ranges.
   - Rename the token env var to `MEMORYAPI_AGENT_TOKEN`, keeping `MEMORYAPI_SEARCH_TOKEN` as a fallback.
