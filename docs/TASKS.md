@@ -1,10 +1,12 @@
 # MemoryAPI tasks
 
+**Seed memories** — [Plan](plans/2026-12-22-seed-memories.md) (S1–S6) · [Authoring guide](evaluation/memory-authoring-guide.md). Better seed, private production import as drafts, JSON export for backup.
+
 **Goal** — Approve a fact once and recall the same current evidence from Hermes and coding agents. Keep OpenViking for session context and resources. No public endpoint.
 
-**Hermes pilot resume point** — Verify the standalone inference provider, then run the synthetic search in [P1](docs/plans/2026-12-11-hermes-memoryapi-pilot.md#p1--verify-standalone-memoryapi).
+**Hermes pilot resume point** — Verify the standalone inference provider, then run the synthetic search in [P1](plans/2026-12-11-hermes-memoryapi-pilot.md#p1--verify-standalone-memoryapi).
 
-Use this checklist for status, the [implementation handoff](docs/plans/2026-12-11-memoryapi-implementation-handoff.md) for steps and evidence, the [roadmap](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md) for design and the [audit](docs/evaluation/2026-12-11-project-audit.md) for historical findings. Follow [AGENTS.md](AGENTS.md) and [data safety](docs/AI_AGENTS.md). Check an item only after its acceptance tests pass. Record date, revision, test environment, commands, results and remaining gaps in the handoff. Preserve earlier evidence.
+Use this checklist for status, the [implementation handoff](plans/2026-12-11-memoryapi-implementation-handoff.md) for steps and evidence, the [roadmap](plans/2026-12-11-personal-memory-rag-and-agent-integration.md) for design and the [audit](evaluation/2026-12-11-project-audit.md) for historical findings. Follow [AGENTS.md](../AGENTS.md) and [data safety](AI_AGENTS.md). Check an item only after its acceptance tests pass. Record date, revision, test environment, commands, results and remaining gaps in the handoff. Preserve earlier evidence.
 
 ## Verified foundations
 
@@ -28,7 +30,7 @@ Recorded at `830ffc9` in the handoff. These are previous local results. Hosted C
 ## P1 · Retrieval and agent access
 
 - [ ] H07 — Bound prompt caches, invalidate on vocabulary change, preserve explicit entities and measure first-pass adherence, recovery and latency separately.
-- [ ] H08 — Fuse Qdrant and SQLite FTS5 by rank, hydrate from SQLite and test outages and abstention. Compare against H04 and the [scorecard](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md#release-scorecard).
+- [ ] H08 — Fuse Qdrant and SQLite FTS5 by rank, hydrate from SQLite and test outages and abstention. Compare against H04 and the [scorecard](plans/2026-12-11-personal-memory-rag-and-agent-integration.md#release-scorecard).
 - [ ] H09 — Default to five or fewer dated, attributed facts within 800 tokens. Add bounded detail and optional cited synthesis. Test graph-shaped hits and exclude internal prompts and embeddings.
 - [ ] H10.1 — Fix stdio framing and startup readiness. Exercise initialize, tool discovery, actual calls, cancellation and shutdown with an SDK client. Remove ordinary bulk export.
 - [ ] H10.2 — Add authenticated Streamable HTTP on the private network with per-client credentials, typed results, separate proposal rights and retry-safe queueing. Verify through the container and `svc:memory`.

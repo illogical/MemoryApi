@@ -39,7 +39,7 @@ Only memories with `Status = 'stored'` appear in search results. New memories fr
 - `src/app/` — entry points. `server.ts` (standalone Express server), `index.ts` (router, `/api/health`), `health.ts` (readiness rules), `memoryAPI.ts` and `reviewAPI.ts` (routers), `memoryMcpServer.ts` (MCP server).
 - `src/services/` — all business logic. `memoryRAGSystem.ts` is the orchestrator; `memoryTextProcessor.ts` owns the three ingestion LLM calls; `promptTemplateService.ts` renders prompts; `modelClients.ts` abstracts LM Studio / Ollama / LMApi; `memoryPostSearchAggregator.ts` handles retrieval-side condensation; `vectorService.ts`, `sqlService.ts`, `graphService.ts` are the three stores.
 - `src/prompts/` — prompt templates as `.txt`/`.md`, rendered by `promptTemplateService`. Changing one changes production behavior; see the ingestion plan before editing.
-- `src/samples/` — `allCategories.json` and `allTags.json` are the **runtime vocabulary source of truth** (8 categories, 61 tags in 4 described groups). `seedMemories.json` is curated production seed data; `sampleMemories.json` is dev/test only.
+- `src/samples/` — `allCategories.json` and `allTags.json` are the **runtime vocabulary source of truth** (8 categories, 61 tags in 4 described groups). `seedMemories.json` holds real but general, low-sensitivity facts loaded into every environment as `stored`; `sampleMemories.json` is dev/test only. Private production memories live in a file outside the repo and are never committed — see [docs/plans/2026-12-22-seed-memories.md](docs/plans/2026-12-22-seed-memories.md), which also covers the `export:json` backup.
 - `src/models/` — typed domain objects and enums (`memoryCategory.ts`, `memoryStatus.ts`).
 - `src/scripts/` — CLI entry points for seeding, resetting, evaluating, and migrating. All of them must call an environment guard.
 - `src/__tests__/` — Jest-API tests. They run on Bun (`bun test`) and on Node (Jest, ESM, ts-jest) unchanged; keep both passing. Mock ESM modules through the per-file `mockModule` shim (`jest.unstable_mockModule ?? jest.mock`), and reset mocks explicitly where a test depends on it, because Bun ignores the Jest config in `package.json`.
@@ -103,7 +103,7 @@ Every eval and test script is pinned to `MEMORY_DATA_ENV=test` through its packa
 
 ## Things to be careful about
 
-- Don't modify `seedMemories.json` for testing. It is curated production seed data, and it doubles as the closest thing to ground truth this project has.
+- Don't modify `seedMemories.json` for testing. It is curated seed data loaded into production, and it doubles as the closest thing to ground truth this project has.
 - Don't add `sampleMemories.json` content to production seed.
 - Don't instantiate `VectorService` without `config.QDRANT_COLLECTION_NAME`, or `GraphService` without `config.NEO4J_URI` and `config.NEO4J_DATABASE`.
 - Neo4j Community can't create per-environment databases — the default is one instance per environment on ports 7687/7688/7689.

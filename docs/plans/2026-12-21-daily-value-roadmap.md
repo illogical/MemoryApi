@@ -113,7 +113,7 @@ Derived columns on `Memories`:
 
 ### R3. Taxonomy consolidation analysis. Priority 2, medium. Data-driven.
 
-Output: `docs/evaluation/2026-12-xx-taxonomy-consolidation.md`.
+Output: `docs/evaluation/2026-12-xx-taxonomy-consolidation.md`. A draft list of candidate merges (Test/Testing, To Do/Action Required, Utility/Software, Customize/Config and others) is in `git show f4c5c1f:docs/evaluation/taxonomy-consolidation.md`. Treat it as hypotheses, not findings.
 
 **Inputs:**
 
