@@ -140,7 +140,7 @@ Open WebUI config and no agent MCP config point at MemoryApi over HTTP. The MCP 
 
 ## Remaining after the merge
 
-- [ ] Phase 4: apply the policy additions, define `svc:memory` and `svc:memory-dev`, then run `tailscale serve`. Neither service was being served on 2026-12-22.
+- [x] Phase 4: `svc:memory` and `svc:memory-dev` are served. On 2026-12-22 Matt opened both review UIs over HTTPS at their tailnet addresses, with every database and the model provider showing as up (production 26 memories, development 74).
 - [ ] Add both services to the AgentVault registry table.
 - [ ] Follow up on the SourceManager and HomeBase entries in the caller inventory.
 - [ ] Pin the Qdrant image or upgrade `@qdrant/js-client-rest`.

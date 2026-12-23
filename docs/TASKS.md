@@ -15,6 +15,7 @@ Recorded at `830ffc9` in the handoff. These are previous local results. Hosted C
 - [x] H01 — Repair clean install, route types, Qdrant query mapping, standalone packaging, host type checks and CI definition.
 - [x] H02 — Guard maintenance, separate reminder delivery, remove runtime seed append and make SQLite upgrades transactional. The previous isolated run passed 131 tests.
 - [x] H03 preliminary — Start the isolated image and mount the host bundle with dependencies offline. Verify degraded status and disposal.
+- [x] Deployment — Run production and development as Bun containers served through `svc:memory` and `svc:memory-dev`. Matt verified both over the tailnet on 2026-12-22. Remaining follow-ups are in the [deployment plan](plans/2026-12-22-standalone-bun-docker-tailscale-service.md#remaining-after-the-merge).
 
 ## P0 · Before using personal records
 
