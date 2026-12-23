@@ -1,6 +1,7 @@
 import { ReviewMemoriesService } from '../services/reviewMemoriesService';
 import { MemoryRAGSystem } from '../services/memoryRAGSystem';
 import { MemoryCategory } from '../models/memoryCategory';
+import { MemoryStatus } from '../models/memoryStatus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -123,7 +124,8 @@ server.tool(
     logger.info(`MCP Tool [list_all_memories] invoked`);
     try {
       const memories = await sqlService.getAllMemories({
-        category: args.category
+        category: args.category,
+        status: MemoryStatus.Stored
       });
       logger.info(`MCP Tool [list_all_memories] returning ${memories.length} memories`);
       return {

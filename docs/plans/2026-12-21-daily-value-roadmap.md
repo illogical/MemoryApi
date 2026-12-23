@@ -1,5 +1,7 @@
 # MemoryAPI daily-value roadmap
 
+> **Superseded 2026-12-22** by [docs/TASKS.md](../TASKS.md), which holds the current priorities. Kept for background only.
+
 **21 December 2026 · Planning baseline `826010b` · Companion to the [12-11 roadmap](./2026-12-11-personal-memory-rag-and-agent-integration.md) and [handoff](./2026-12-11-memoryapi-implementation-handoff.md)**
 
 ## Context

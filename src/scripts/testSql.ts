@@ -69,22 +69,22 @@ async function testSqlService() {
         // 6. Test Memory Status and Deletion
         console.log("Testing memory status and deletion...");
 
-        // Add a new memory with status 'New'
+        // Add a new memory with status 'draft'
         const newMemoryId = await sqlService.addMemory(
             "New Memory Content",
             "New Memory Desc",
             ["new"],
             "NewCategory",
-            "New"
+            "draft"
         );
         console.log(`New memory added with ID: ${newMemoryId}`);
 
         const newMemory = await sqlService.getMemory(newMemoryId);
-        if (newMemory.Status !== 'New') console.error("Status should be 'New'");
+        if (newMemory.Status !== 'draft') console.error("Status should be 'draft'");
 
         // Test getMemoriesByStatus
-        const newMemories = await sqlService.getMemoriesByStatus('New');
-        console.log(`Found ${newMemories.length} 'New' memories.`);
+        const newMemories = await sqlService.getMemoriesByStatus('draft');
+        console.log(`Found ${newMemories.length} 'draft' memories.`);
         if (!newMemories.some(m => m.ID === newMemoryId)) console.error("getMemoriesByStatus failed to find new memory");
 
         // Test Soft Delete

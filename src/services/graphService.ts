@@ -116,6 +116,12 @@ export class GraphService {
                     SET m.embedding = $embedding
                 )
 
+                // Replace labels: an edited memory must not keep its old ones
+                WITH m
+                OPTIONAL MATCH (m)-[old:IN_CATEGORY|TAGGED_WITH|USES_TOOL|RELATES_TO_PROJECT]->()
+                DELETE old
+                WITH DISTINCT m
+
                 // Category Relationship
                 MERGE (c:Category {name: $category})
                 MERGE (m)-[:IN_CATEGORY]->(c)

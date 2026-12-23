@@ -87,7 +87,8 @@ export class VectorService {
         return id;
     }
 
-    async getMemoriesByCategory(category: MemoryCategory, limit: number = 10): Promise<MemoryWithId[]> {
+    // `allowedIds` restricts a read to those points; omit it for an unrestricted read.
+    async getMemoriesByCategory(category: MemoryCategory, limit: number = 10, allowedIds?: string[]): Promise<MemoryWithId[]> {
         this.loggingService.trace(`[VectorService.getMemoriesByCategory] Called with category: ${category}, limit: ${limit}`);
         const response = await this.client.scroll(this.collectionName, {
             filter: {
@@ -95,7 +96,8 @@ export class VectorService {
                     {
                         key: 'Category',
                         match: { value: category }
-                    }
+                    },
+                    ...(allowedIds ? [{ has_id: allowedIds }] : [])
                 ]
             },
             limit,
@@ -109,18 +111,13 @@ export class VectorService {
         }));
     }
 
-    async searchMemoriesWithEmbedding(queryEmbedding: number[], category?: MemoryCategory, limit: number = 5): Promise<MemoryWithId[]> {
+    async searchMemoriesWithEmbedding(queryEmbedding: number[], category?: MemoryCategory, limit: number = 5, allowedIds?: string[]): Promise<MemoryWithId[]> {
         this.loggingService.trace(`[VectorService.searchMemoriesWithEmbedding] Called with category: ${category}, limit: ${limit}`);
-        const filter = category
-            ? {
-                must: [
-                    {
-                        key: 'Category',
-                        match: { value: category }
-                    }
-                ]
-            }
-            : undefined;
+        const must = [
+            ...(category ? [{ key: 'Category', match: { value: category } }] : []),
+            ...(allowedIds ? [{ has_id: allowedIds }] : [])
+        ];
+        const filter = must.length > 0 ? { must } : undefined;
 
         const response = await this.client.query(this.collectionName, {
             query: queryEmbedding,
@@ -137,7 +134,7 @@ export class VectorService {
         }));
     }
 
-    async searchByTags(tags: string[], category?: MemoryCategory): Promise<MemoryWithId[]> {
+    async searchByTags(tags: string[], category?: MemoryCategory, allowedIds?: string[]): Promise<MemoryWithId[]> {
         this.loggingService.trace(`[VectorService.searchByTags] Called with tags: ${JSON.stringify(tags)}, category: ${category}`);
         const mustConditions: any[] = [
             {
@@ -151,6 +148,10 @@ export class VectorService {
                 key: 'Category',
                 match: { value: category }
             });
+        }
+
+        if (allowedIds) {
+            mustConditions.push({ has_id: allowedIds });
         }
 
         const response = await this.client.scroll(this.collectionName, {

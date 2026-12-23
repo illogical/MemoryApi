@@ -1,5 +1,7 @@
 # Personal memory for Hermes and AI coding agents
 
+> **Superseded 2026-12-22** by [docs/TASKS.md](../TASKS.md), which holds the current priorities. Kept for background only.
+
 **Implementing this roadmap?** Start with the [coding assistant handoff](./2026-12-11-memoryapi-implementation-handoff.md) for ordered tasks, prerequisite reading, regression cases and verification commands.
 
 **2026-12-11 · Proposed implementation roadmap · Source review at `444ffe5`**

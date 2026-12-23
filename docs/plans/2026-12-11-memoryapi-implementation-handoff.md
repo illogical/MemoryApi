@@ -1,5 +1,7 @@
 # MemoryAPI implementation and verification handoff
 
+> **Superseded 2026-12-22** by [docs/TASKS.md](../TASKS.md), which holds the current priorities. Kept for background only.
+
 **Starting point:** 11 December 2026, documentation commit `8948e28`. Recheck the current checkout before assuming a defect still exists. This is a work order. The checkboxes begin open.
 
 ## Paste this into a fresh coding session

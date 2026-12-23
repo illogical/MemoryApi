@@ -1,5 +1,6 @@
 import { Memory } from '../models/memory';
 import { MemoryCategory } from '../models/memoryCategory';
+import { MemoryStatus } from '../models/memoryStatus';
 import { MemoryRAGSystem } from './memoryRAGSystem';
 import { SqlService } from './sqlService';
 import { LoggingService } from './loggingService';
@@ -22,18 +23,31 @@ export class ReviewMemoriesService {
         this.logger = new LoggingService();
     }
 
-    async getQueue(): Promise<MemoryQueueItem[]> {
-        const rows = await this.sqlService.getMemoriesByStatus('New');
-
-        return rows.map(row => ({
+    private toQueueItem(row: any): MemoryQueueItem {
+        return {
             id: row.ID.toString(),
             Content: row.Content,
             Description: row.Description,
             Category: row.Category as MemoryCategory,
             Tags: JSON.parse(row.Tags || '[]'),
+            Tools: JSON.parse(row.Tools || '[]'),
+            Projects: JSON.parse(row.Projects || '[]'),
             addedAt: row.Created,
             LastUpdated: row.LastUpdated
-        }));
+        };
+    }
+
+    /** The queue holds drafts only: a stored memory must not be edited or committed through it. */
+    private async getDraft(id: string): Promise<any | null> {
+        const memoryId = parseInt(id, 10);
+        if (isNaN(memoryId)) return null;
+        const row = await this.sqlService.getMemory(memoryId);
+        return row?.Status === MemoryStatus.Draft ? row : null;
+    }
+
+    async getQueue(): Promise<MemoryQueueItem[]> {
+        const rows = await this.sqlService.getMemoriesByStatus(MemoryStatus.Draft);
+        return rows.map(row => this.toQueueItem(row));
     }
 
     async addToQueue(memory: Memory): Promise<MemoryQueueItem> {
@@ -46,72 +60,43 @@ export class ReviewMemoriesService {
             prepared.description,
             prepared.tagsList,
             prepared.category,
-            'New'
+            MemoryStatus.Draft,
+            { tools: prepared.tools, projects: prepared.projects }
         );
 
         // Fetch back to confirm data
-        const row = await this.sqlService.getMemory(memoryId);
-
-        return {
-            id: row.ID.toString(),
-            Content: row.Content,
-            Description: row.Description,
-            Category: row.Category as MemoryCategory,
-            Tags: JSON.parse(row.Tags || '[]'),
-            addedAt: row.Created,
-            LastUpdated: row.LastUpdated
-        };
+        return this.toQueueItem(await this.sqlService.getMemory(memoryId));
     }
 
     async updateQueueItem(id: string, updates: Partial<MemoryQueueItem>): Promise<MemoryQueueItem | null> {
-        const memoryId = parseInt(id);
-        if (isNaN(memoryId)) return null;
-
-        const current = await this.sqlService.getMemory(memoryId);
+        const current = await this.getDraft(id);
         if (!current) return null;
 
-        // Current values
-        const currentTags = JSON.parse(current.Tags || '[]');
-
-        // updates
-        const newContent = updates.Content ?? current.Content;
-        const newDescription = updates.Description ?? current.Description;
-        const newTags = updates.Tags ?? currentTags;
-        const newCategory = updates.Category ?? current.Category;
-
-        // Update logic in SqlService handles history snapshot
+        // Status, tools and projects are left as they are.
         await this.sqlService.updateMemory(
-            memoryId,
-            newContent,
-            newDescription,
-            newTags,
-            newCategory
-            // Status remains 'New' implicit via updateMemory if not passed, 
-            // but updateMemory optional status arg allows it. We don't pass it, so it keeps current?
-            // Wait, my updateMemory implementation: if (status) sql += ... else it strictly updates content.
-            // Correct.
+            current.ID,
+            updates.Content ?? current.Content,
+            updates.Description ?? current.Description,
+            updates.Tags ?? JSON.parse(current.Tags || '[]'),
+            updates.Category ?? current.Category
         );
 
-        const updatedRow = await this.sqlService.getMemory(memoryId);
-        return {
-            id: updatedRow.ID.toString(),
-            Content: updatedRow.Content,
-            Description: updatedRow.Description,
-            Category: updatedRow.Category as MemoryCategory,
-            Tags: JSON.parse(updatedRow.Tags || '[]'),
-            addedAt: updatedRow.Created,
-            LastUpdated: updatedRow.LastUpdated
-        };
+        return this.toQueueItem(await this.sqlService.getMemory(current.ID));
     }
 
     async deleteFromQueue(id: string): Promise<boolean> {
-        const memoryId = parseInt(id);
-        if (isNaN(memoryId)) return false;
+        const draft = await this.getDraft(id);
+        if (!draft) return false;
 
-        const exists = await this.sqlService.getMemory(memoryId);
-        if (!exists) return false;
-
-        await this.sqlService.softDeleteMemory(memoryId);
+        await this.sqlService.softDeleteMemory(draft.ID);
+        if (draft.VectorId) {
+            // Seeded drafts are already indexed. Recall ignores deleted rows, so a failed cleanup is harmless.
+            try {
+                await this.memorySystem.deleteMemory(draft.VectorId);
+            } catch (error) {
+                this.logger.error(`[deleteFromQueue] Could not remove index entries for memory ${draft.ID}: ${error}`);
+            }
+        }
         return true;
     }
 
@@ -140,54 +125,28 @@ export class ReviewMemoriesService {
     }
 
     async commitMemory(id: string): Promise<string | null> {
-        this.logger.info(`[commitMemory] Starting commit for memory ID: ${id}`);
-        
+        const draft = await this.getDraft(id);
+        if (!draft) return null;
+
         try {
-            const memoryId = parseInt(id);
-            if (isNaN(memoryId)) {
-                this.logger.error(`[commitMemory] Invalid memory ID format: ${id}`);
-                return null;
-            }
-            this.logger.debug(`[commitMemory] Parsed memory ID: ${memoryId}`);
-
-            this.logger.debug(`[commitMemory] Fetching memory from SQL...`);
-            const row = await this.sqlService.getMemory(memoryId);
-            if (!row) {
-                this.logger.error(`[commitMemory] Memory not found in SQL: ${memoryId}`);
-                return null;
-            }
-            this.logger.debug(`[commitMemory] Memory retrieved: Content length=${row.Content.length}, Category=${row.Category}`);
-
-            // Generate embedding for the content
-            this.logger.debug(`[commitMemory] Generating embedding for content...`);
-            const embedding = await this.memorySystem.generateEmbedding(row.Content);
-            this.logger.debug(`[commitMemory] Embedding generated: dimension=${embedding?.length || 0}`);
-
-            // Prepare memory data
-            const memoryData: Memory = {
-                Content: row.Content,
-                Description: row.Description,
-                Category: row.Category,
-                Tags: JSON.parse(row.Tags || '[]'),
-                LastUpdated: row.LastUpdated,
-                Status: row.Status
-            };
-            this.logger.debug(`[commitMemory] Memory data prepared: Tags=${memoryData.Tags?.length}`);
-
-            // Upsert to vector DB
-            this.logger.debug(`[commitMemory] Upserting to vector DB with ID: ${id}`);
-            const vectorId = await this.memorySystem.upsertMemory(memoryData, embedding, id);
-            this.logger.info(`[commitMemory] Vector DB upsert completed. Vector ID: ${vectorId}`);
-
-            this.logger.debug(`[commitMemory] Shared upsert flow updated SQL status and relation IDs for memory ${memoryId}`);
-
-            this.logger.info(`[commitMemory] Successfully committed memory ${memoryId} with vectorId: ${vectorId}`);
-            return vectorId;
+            return await this.memorySystem.approveMemory(
+                draft.ID,
+                {
+                    Content: draft.Content,
+                    Description: draft.Description,
+                    Category: draft.Category,
+                    Tags: JSON.parse(draft.Tags || '[]'),
+                    Tools: JSON.parse(draft.Tools || '[]'),
+                    Projects: JSON.parse(draft.Projects || '[]'),
+                    Created: draft.Created,
+                    LastUpdated: draft.LastUpdated,
+                    IngestionBatchId: draft.IngestionBatchId ?? undefined,
+                    UserReviewed: draft.UserReviewed ?? undefined
+                },
+                draft.VectorId ?? undefined
+            );
         } catch (error) {
-            this.logger.error(`[commitMemory] Error committing memory ${id}: ${error instanceof Error ? error.message : String(error)}`);
-            if (error instanceof Error && error.stack) {
-                this.logger.error(`[commitMemory] Stack trace: ${error.stack}`);
-            }
+            this.logger.error(`[commitMemory] Error committing memory ${id}: ${error instanceof Error ? error.stack : String(error)}`);
             throw error;
         }
     }

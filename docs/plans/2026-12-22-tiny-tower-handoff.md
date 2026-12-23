@@ -1,5 +1,7 @@
 # Handoff: continue on Tiny-Tower
 
+> **Completed 2026-12-22.** Matt approved the priorities now in [docs/TASKS.md](../TASKS.md), which differ from the proposal below. Kept for background only.
+
 **From:** a Claude Code session on Matt's Mac, 2026-12-22. **To:** a fresh session on Tiny-Tower, the machine that will host MemoryAPI.
 
 Read [AGENTS.md](../../AGENTS.md), [docs/AI_AGENTS.md](../AI_AGENTS.md) and this file. Don't start code changes until Matt confirms the roadmap below; the previous session ended with it still unapproved.

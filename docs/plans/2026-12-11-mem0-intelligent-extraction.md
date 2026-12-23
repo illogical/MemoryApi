@@ -1,5 +1,7 @@
 # What MemoryAPI can learn from Mem0
 
+> **Superseded 2026-12-22** by [docs/TASKS.md](../TASKS.md), which holds the current priorities. Kept for background only.
+
 Research and proposed experiment · 11 December 2026 · No change to the [implementation handoff](./2026-12-11-memoryapi-implementation-handoff.md) or [Hermes pilot](./2026-12-11-hermes-memoryapi-pilot.md).
 
 **Recommendation** — Let an opted-in client notice ordinary conversation, let a local model propose zero or more reusable facts, and let the user approve each fact once. Independently, let the client look up approved evidence before answering. The user can then stop saying “save this” and “check memory” without giving the model authority to change the shared record.

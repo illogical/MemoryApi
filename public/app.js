@@ -46,10 +46,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const pill = document.createElement('div');
             pill.className = 'tag-pill';
             pill.innerHTML = `
-                <span>${tag.TagText}</span>
-                <span class="tag-count">${tag.Count}</span>
+                <span class="tag-text"></span>
+                <span class="tag-count"></span>
                 <span class="dismiss-tag" title="Dismiss suggestion">×</span>
             `;
+            // Suggested tags are model output, so render them as text, never as HTML.
+            pill.querySelector('.tag-text').textContent = tag.TagText;
+            pill.querySelector('.tag-count').textContent = tag.Count;
             pill.title = `Suggested ${tag.Count} times`;
             
             const dismissBtn = pill.querySelector('.dismiss-tag');
@@ -384,9 +387,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 Category: catSelect.value,
                 Tags: currentTags
             };
-            // Auto-save before commit to ensure latest state is used
-            await saveMemory(item.id, memoryData, false);
-            commitMemory(item.id);
+            // Commit stores the saved row, so a failed save must stop it. saveMemory reports the error.
+            commitBtn.disabled = true;
+            try {
+                if (await saveMemory(item.id, memoryData, false)) {
+                    await commitMemory(item.id);
+                }
+            } finally {
+                commitBtn.disabled = false;
+            }
         };
 
         const deleteBtn = document.createElement('button');

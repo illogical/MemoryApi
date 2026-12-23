@@ -12,7 +12,6 @@ import { MemoryReportService } from './memoryReportService';
 import { SqlService, sqlService } from './sqlService';
 import { config } from './configService';
 import { assertCanWriteMemory } from './memoryEnvironmentService';
-import { IngestionContext } from '../models/ingestionContext';
 import { normalizeEntityNames } from '../utils/normalization';
 import { TaskModelRuntimeRegistry, TaskRuntimeStatus } from './taskModelRuntime';
 
@@ -204,62 +203,49 @@ class MemoryRAGSystem {
     }
 
 
-/**
-     * Upserts the memory record into Qdrant and Neo4j. Also adds to SQL for relational tracking.
+    /**
+     * Adds a memory that skips review: a new SQL row plus its Qdrant and Neo4j entries.
+     * Drafts already in the review queue go through approveMemory instead.
      */
-    async upsertMemory(memory: Memory, embedding: number[], id?: string, ingestionContext?: IngestionContext): Promise<string> {
+    async upsertMemory(memory: Memory, embedding: number[]): Promise<string> {
         assertCanWriteMemory('MemoryRAGSystem.upsertMemory');
-        this.loggingService.trace('[upsertMemory] Called');
-        const memoryId = id || randomUUID();
-        let sqlMemoryId: number | null = null;
-        this.loggingService.info(`[upsertMemory] Upserting memory with ID: ${memoryId}`);
+        const externalId = randomUUID();
+        this.loggingService.info(`[upsertMemory] Upserting memory with ID: ${externalId}`);
 
-        // Merge ingestion context into memory if provided
-        if (ingestionContext) {
-            memory.IngestionBatchId = ingestionContext.batchId;
-        }
-
-        // this is a new memory that skipped review. Automatically set the status to Reviewed.
-        if(!id)
-        {
-            // Add to SQL for relational tracking and history
-            this.loggingService.debug(`[RAGOrchestrator.addMemory] Adding memory to SQL...`);
-            // SQL owns the numeric row ID; vector and graph share the external memory ID.
-            sqlMemoryId = await this.sqlService.addMemory(
-                memory.Content,
-                memory.Description || '',
-                memory.Tags || [],
-                memory.Category || 'Uncategorized',
-                memory.Status || MemoryStatus.Stored,
-                {
-                    ingestionBatchId: memory.IngestionBatchId,
-                    userReviewed: memory.UserReviewed,
-                    tools: memory.Tools,
-                    projects: memory.Projects,
-                    created: memory.Created
-                }
-            );
-            this.loggingService.debug(`[upsertMemory] Created SQL row ${sqlMemoryId} for external ID ${memoryId}`);
-        }
-        else
-        {
-            // update the current memory's status
-            sqlMemoryId = parseInt(memoryId, 10);
-            const existingMemory = await this.sqlService.getMemory(sqlMemoryId);
-            if(existingMemory)
+        // SQL owns the numeric row ID; vector and graph share the external memory ID.
+        const sqlMemoryId = await this.sqlService.addMemory(
+            memory.Content,
+            memory.Description || '',
+            memory.Tags || [],
+            memory.Category || 'Uncategorized',
+            memory.Status || MemoryStatus.Stored,
             {
-                await this.sqlService.updateMemoryStatus(sqlMemoryId, MemoryStatus.Stored);
-                this.loggingService.debug(`[upsertMemory] Reusing SQL row ${sqlMemoryId} for reviewed memory ${memoryId}`);
+                ingestionBatchId: memory.IngestionBatchId,
+                userReviewed: memory.UserReviewed,
+                tools: memory.Tools,
+                projects: memory.Projects,
+                created: memory.Created
             }
-        }
+        );
+        await this.orchestrator.addMemory(memory, embedding, externalId);
+        await this.sqlService.updateMemoryRelations(sqlMemoryId, externalId, externalId);
+        this.loggingService.debug(`[upsertMemory] Linked SQL row ${sqlMemoryId} to external ID ${externalId}`);
+        return externalId;
+    }
 
-        const externalId = await this.orchestrator.addMemory(memory, embedding, memoryId);
-
-        if (sqlMemoryId !== null) {
-            await this.sqlService.updateMemoryRelations(sqlMemoryId, externalId, externalId);
-            this.loggingService.debug(`[upsertMemory] Linked SQL row ${sqlMemoryId} to GraphId=${externalId} VectorId=${externalId}`);
-        }
-
+    /**
+     * Indexes a reviewed draft and only then marks its SQL row stored, so a failed approval
+     * leaves it in the review queue. The external ID is linked first: a retry reuses it
+     * instead of leaving a duplicate index entry, and recall ignores it until it is stored.
+     */
+    async approveMemory(sqlMemoryId: number, memory: Memory, existingExternalId?: string): Promise<string> {
+        assertCanWriteMemory('MemoryRAGSystem.approveMemory');
+        const externalId = existingExternalId || randomUUID();
+        const embedding = await this.generateEmbedding(memory.Content);
+        await this.sqlService.updateMemoryRelations(sqlMemoryId, externalId, externalId);
+        await this.orchestrator.addMemory(memory, embedding, externalId);
+        await this.sqlService.updateMemoryStatus(sqlMemoryId, MemoryStatus.Stored);
+        this.loggingService.info(`[approveMemory] Stored SQL row ${sqlMemoryId} as ${externalId}`);
         return externalId;
     }
 
@@ -389,14 +375,11 @@ class MemoryRAGSystem {
     }
 
     /**
-     * Retrieve a single memory by its ID. Returns null if not found.
-     */
-    /**
-     * Retrieve a single memory by its ID. Returns null if not found.
+     * Retrieve a single stored memory by its ID. Returns null if not found or not approved.
      */
     async getMemoryById(id: string): Promise<MemoryWithId | null> {
         this.loggingService.trace(`[getMemoryById] Delegating to orchestrator`);
-        return await this.orchestrator.getMemoryById(id);
+        return await this.orchestrator.getRecallableMemoryById(id);
     }
 
     // Get counts of memories per category

@@ -2,6 +2,7 @@ import sqlite3 from 'sqlite3';
 import fs from 'fs';
 import path from 'path';
 import { config, Config } from './configService';
+import { MemoryStatus } from '../models/memoryStatus';
 import {
     assertCanWriteMemory,
     assertCanWriteMemoryForEnvironment,
@@ -239,7 +240,7 @@ export class SqlService {
         description: string,
         tags: string[],
         category: string,
-        status: string = 'New',
+        status: string = MemoryStatus.Draft,
         metadata?: {
             ingestionBatchId?: string;
             userReviewed?: string;
@@ -327,6 +328,23 @@ export class SqlService {
              ORDER BY m.Created DESC`,
             [status]
         );
+    }
+
+    /**
+     * External IDs (shared by Qdrant and Neo4j) of the memories recall may return.
+     * SQLite decides eligibility, so a stale index entry can never expose a draft,
+     * rejected, archived or deleted memory. `hiddenCount` is the number of other linked rows.
+     */
+    public async getRecallableIds(): Promise<{ ids: string[]; hiddenCount: number }> {
+        const rows = await this.all<{ VectorId: string; Recallable: number }>(
+            `SELECT r.VectorId, (m.Status = ? AND m.Deleted = 0) AS Recallable
+             FROM MemoryDatabaseRelations r
+             JOIN Memories m ON m.ID = r.MemoryId
+             WHERE r.VectorId IS NOT NULL`,
+            [MemoryStatus.Stored]
+        );
+        const ids = rows.filter(row => row.Recallable === 1).map(row => row.VectorId);
+        return { ids, hiddenCount: rows.length - ids.length };
     }
 
     public async updateMemoryRelations(memoryId: number, graphId?: string, vectorId?: string): Promise<void> {
@@ -434,6 +452,7 @@ export class SqlService {
 
     public async getAllMemories(filters?: {
         category?: string;
+        status?: MemoryStatus;
     }): Promise<any[]> {
         const conditions: string[] = ['m.Deleted = 0'];
         const params: any[] = [];
@@ -441,6 +460,11 @@ export class SqlService {
         if (filters?.category) {
             conditions.push('m.Category = ?');
             params.push(filters.category);
+        }
+
+        if (filters?.status) {
+            conditions.push('m.Status = ?');
+            params.push(filters.status);
         }
 
         const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';

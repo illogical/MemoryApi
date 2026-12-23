@@ -12,6 +12,7 @@ Read [README.md](README.md) first — it has the architecture, core services, da
 
 | If you are working on… | Read first |
 |---|---|
+| **Choosing what to work on** | [docs/TASKS.md](docs/TASKS.md) — current priorities and status. No time or duration estimates in plans. |
 | **Anything that writes or resets data** | [docs/AI_AGENTS.md](docs/AI_AGENTS.md) — non-negotiable environment rules |
 | Ingestion prompts, classification, tagging, summarization | [docs/plans/2026-09-03-ingestion-prompt-refinement.md](docs/plans/2026-09-03-ingestion-prompt-refinement.md) |
 | Prompt quality problems, seed corpus questions | [docs/evaluation/prompt-refinement-findings.md](docs/evaluation/prompt-refinement-findings.md) |
@@ -32,7 +33,7 @@ Read [README.md](README.md) first — it has the architecture, core services, da
 
 Call the guards at the top of any script that writes or destroys data — `assertNotProduction()` for anything that could wipe data, `assertCanWriteMemory()` for normal writes. Never hardcode a collection name; always use `config.QDRANT_COLLECTION_NAME`.
 
-Only memories with `Status = 'stored'` appear in search results. New memories from the review UI start as `draft`.
+Only memories with `Status = 'stored'` appear in search results. SQLite decides this through `SqlService.getRecallableIds()`; any new read path that returns memory content must use it. New memories from the review UI start as `draft`.
 
 ## Code layout
 

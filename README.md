@@ -1,23 +1,23 @@
 # Memory API
 
-[Task checklist](TASKS.md) · [Hermes pilot](docs/plans/2026-12-11-hermes-memoryapi-pilot.md) · [Implementation handoff](docs/plans/2026-12-11-memoryapi-implementation-handoff.md)
+[Tasks and roadmap](docs/TASKS.md) · [Hermes pilot](docs/plans/2026-12-11-hermes-memoryapi-pilot.md)
 
 MemoryAPI is a personal memory service for retrieving preferences, project decisions and history across conversations. The goal is to approve a fact once and let Hermes and local coding agents recall the same current evidence.
 
-**Start here** · [Project audit](docs/evaluation/2026-12-11-project-audit.md) · [Implementation roadmap](docs/plans/2026-12-11-personal-memory-rag-and-agent-integration.md) · [Data safety](docs/AI_AGENTS.md) · [Development setup](#getting-started)
+**Start here** · [Project audit](docs/evaluation/2026-12-11-project-audit.md) · [Data safety](docs/AI_AGENTS.md) · [Development setup](#getting-started)
 
 ## Current capabilities and limitations
 
 | Component | Current behavior |
 | --- | --- |
-| Express and review UI | Direct CRUD and a separate human review queue. Use synthetic fixtures while approval and access controls are being corrected. |
+| Express and review UI | Direct CRUD and a separate human review queue. Approving a draft indexes it, then marks it `stored`. |
 | Qdrant | Embedding similarity, payload filters and direct record reads. Existing index creation assumes 768 dimensions. |
 | SQLite | Memory rows, review state, index mappings, suggestions and search history. Updates across stores can diverge. Revision history and full-text recall are planned. |
 | Neo4j | Relationship storage. The summary path uses a second embedding lookup. Graph reads can degrade gracefully, but startup and writes still depend on graph operations. |
 | Inference | LM Studio, Ollama or LMApi for enrichment and summarization. Verify the embedding model separately. |
 | MCP | Local stdio tools for search, review proposals and bulk listing. Authenticated HTTP and compact recall are planned. |
 
-Keep the API behind a trusted local boundary. The standalone router includes administration and direct write endpoints without built-in client authentication. The review queue alone cannot enforce approved-only retrieval yet. Do not expose this router directly to agent clients or publish it to the internet.
+Keep the API behind a trusted local boundary. The standalone router includes administration and direct write endpoints without built-in client authentication. Search returns approved memories only, but anyone who can reach the API can write or approve. Do not expose this router directly to agent clients or publish it to the internet.
 
 ## Running as a container behind a Tailscale Service
 
@@ -146,7 +146,7 @@ Set `MEMORY_DATA_ENV` in your `.env` to select an environment. `configService` d
 | `archived` | Retired/stale                        | No                  |
 | `rejected` | Human-reviewed and excluded          | No                  |
 
-**Required behavior** is stored-only recall. The current review queue uses legacy `New`. Migrating rows to `draft` before updating the queue hides those rows from review. Search and bulk listing do not consistently enforce the table above.
+Recall is stored-only. SQLite supplies the IDs that search, lookup by ID, summaries and the MCP tools may return, so an indexed draft stays hidden. `GET /api/admin/memories` lists every status. The review queue shows `draft` rows. For a database that still has legacy `New` or `Reviewed` rows, run `migrate:statuses`.
 
 ## Seeding Policy
 

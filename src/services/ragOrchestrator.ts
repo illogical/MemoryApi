@@ -84,22 +84,32 @@ export class RAGOrchestrator {
         ]);
     }
 
-    // Read/Search Methods - Delegating primarily to VectorService for now, but ready for Graph
+    // Read/Search Methods. Every method that returns memory content for recall is limited to
+    // the IDs SQLite reports as stored and not deleted (SqlService.getRecallableIds).
 
     async getMemoriesByCategory(category: MemoryCategory, limit: number = 10): Promise<MemoryWithId[]> {
-        return this.vectorService.getMemoriesByCategory(category, limit);
+        const { ids } = await this.sqlService.getRecallableIds();
+        return ids.length === 0 ? [] : this.vectorService.getMemoriesByCategory(category, limit, ids);
     }
 
     async searchMemoriesWithEmbedding(queryEmbedding: number[], category?: MemoryCategory, limit: number = 5): Promise<MemoryWithId[]> {
-        return this.vectorService.searchMemoriesWithEmbedding(queryEmbedding, category, limit);
+        const { ids } = await this.sqlService.getRecallableIds();
+        return ids.length === 0 ? [] : this.vectorService.searchMemoriesWithEmbedding(queryEmbedding, category, limit, ids);
     }
 
     async searchByTags(tags: string[], category?: MemoryCategory): Promise<MemoryWithId[]> {
-        return this.vectorService.searchByTags(tags, category);
+        const { ids } = await this.sqlService.getRecallableIds();
+        return ids.length === 0 ? [] : this.vectorService.searchByTags(tags, category, ids);
     }
 
+    /** Unrestricted lookup for maintenance (updates). Use getRecallableMemoryById to answer a caller. */
     async getMemoryById(id: string): Promise<MemoryWithId | null> {
         return this.vectorService.getMemoryById(id);
+    }
+
+    async getRecallableMemoryById(id: string): Promise<MemoryWithId | null> {
+        const { ids } = await this.sqlService.getRecallableIds();
+        return ids.includes(id) ? this.vectorService.getMemoryById(id) : null;
     }
 
     async getCategoryCounts(): Promise<Record<MemoryCategory, number>> {
@@ -132,10 +142,16 @@ export class RAGOrchestrator {
     ): Promise<{ vectorResults: MemoryWithId[], graphResults: any[] }> {
         this.loggingService.trace('[searchVectorAndGraphParallel] Called');
 
-        // Execute both searches in parallel for efficiency
+        const { ids, hiddenCount } = await this.sqlService.getRecallableIds();
+        if (ids.length === 0) return { vectorResults: [], graphResults: [] };
+        const recallable = new Set(ids);
+
+        // Execute both searches in parallel for efficiency. The Neo4j vector index can't
+        // pre-filter, so ask for enough extra hits to cover every hidden memory.
         const [vectorResults, graphResults] = await Promise.all([
-            this.vectorService.searchMemoriesWithEmbedding(queryEmbedding, category, limit),
-            this.graphService.getMemoriesByKeywordAndSimilarity(queryEmbedding, limit)
+            this.vectorService.searchMemoriesWithEmbedding(queryEmbedding, category, limit, ids),
+            this.graphService.getMemoriesByKeywordAndSimilarity(queryEmbedding, limit + hiddenCount)
+                .then(results => results.filter(memory => recallable.has(memory.id)).slice(0, limit))
                 .catch(err => {
                     this.loggingService.error(`[searchVectorAndGraphParallel] Graph search failed: ${err}`);
                     return []; // Fallback to empty if graph search unavailable
