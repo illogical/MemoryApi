@@ -37,6 +37,20 @@ Work items S1–S6 are in the [seed and backup plan](plans/2026-12-22-seed-memor
 ### 4. Measure with real questions
 
 - [ ] Collect about 20 questions Matt actually asks, with the memory each should find. Judge every ranking change against them.
+- [ ] For each question, record what a fresh agent should conclude, which evidence supports it and what remains unknown. Keep private examples outside Git. Use synthetic cases for shared tests.
+- [ ] Compare raw hits, the existing MCP summary and a short list of dated evidence with source IDs and search status. Give the same agent the same evidence each time. Score the answer, traceability, appropriate uncertainty and prompt size.
+- [ ] Hold the best format fixed and compare vault search and Hermes session search with MemoryAPI. If a repeatable miss remains, try Mem0 OSS on the same synthetic cases. Adopt a component only if it improves the agent's answer over the simpler approach.
+
+**Example questions for the evaluation**
+
+| Question | What a useful answer preserves |
+|---|---|
+| Why did we consider a wearable, and what could we try first? | Recover the goal of timely reminders and the Raycast or KitBox alternative. Leave the purchase undecided. |
+| What older idea helps with today's dashboard discussion? | Link a prior feedback experiment to the current need. Explain why it matters now, or return no suggestion if the evidence is weak. |
+| What changed across today's sessions? | Distinguish a correction from a repeated claim. Flag a proposed learning for review without treating it as approved. |
+| Did we check all the relevant sources? | Count duplicate hits from one memory once. Distinguish a complete search with no matches from a partial search with an unavailable source. |
+
+Background only — [multi-source result quality](plans/multi-source-result-quality-plan.md), [Mem0 extraction and recall](plans/2026-12-11-mem0-intelligent-extraction.md) and the AgentVault note *Why MemoryAPI deserves attention* (under `10-Projects/memory-api/`). The vault note collects use cases. This file sets priorities.
 
 ## Deployment follow-ups
 
