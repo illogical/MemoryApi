@@ -4,6 +4,8 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
+    "eval:retrieval": "cross-env MEMORY_DATA_ENV=test MEMORY_TEST_RUN_TYPE=eval bun src/scripts/evaluateMemory.ts retrieval",
+    "eval:facts": "cross-env MEMORY_DATA_ENV=test MEMORY_TEST_RUN_TYPE=eval bun src/scripts/evaluateMemory.ts facts",
     "dev": "bun --watch src/app/server.ts",
     "build": "tsc --noEmit && bun scripts/build-standalone.mjs",
     "start": "bun dist/index.js",

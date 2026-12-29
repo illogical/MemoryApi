@@ -53,7 +53,7 @@ tailscale serve --service=svc:memory-dev --https=443 http://127.0.0.1:17113
 
 ### First-time setup: create and seed production
 
-**Existing installation?** [Back up and reconcile the stores](docs/plans/2026-12-22-seed-memories.md#first-production-backup) before upgrades. The December 22 installation used an earlier seed. Replaying `seed:prod` adds rows again, even if the file changed. A 503 can also indicate an unreachable store.
+**Existing installation?** [Back up SQLite](docs/production-sqlite-backup.md) and [reconcile the live stores](docs/plans/2026-12-22-seed-memories.md#reconcile-the-live-stores) before upgrades. The December 22 installation used an earlier seed. Replaying `seed:prod` adds rows again, even if the file changed. A 503 can also indicate an unreachable store.
 
 Only use the following procedure when you have verified all three production targets are empty and reviewed every seed row for automatic approval. Confirm the host and container resolve the same storage targets. The container needs write access to create an empty database. Use a fresh PowerShell session in the checkout. The status example uses the default production port. Substitute the configured host port if it differs.
 

@@ -18,6 +18,7 @@ Read [README.md](README.md) first — it has the architecture, core services, da
 | Prompt quality problems, seed corpus questions | [docs/evaluation/prompt-refinement-findings.md](docs/evaluation/prompt-refinement-findings.md) |
 | Ingestion pipeline behavior end to end | [docs/ingestion/clean-slate-ingestion-plan.md](docs/ingestion/clean-slate-ingestion-plan.md) |
 | LLM retry/validation/fallback logic | [docs/llm-response-validation-and-retry.md](docs/llm-response-validation-and-retry.md) |
+| Choosing local models for ingestion, retrieval or evals | [docs/evaluation/2026-12-29-local-model-inventory-and-experiments.md](docs/evaluation/2026-12-29-local-model-inventory-and-experiments.md) |
 | Search quality, reranking, merging | [docs/rag-improvement/](docs/rag-improvement/) — start at `00-OVERVIEW.md`, roadmap in `08-IMPROVEMENT-ROADMAP.md` |
 | Post-search aggregation | [docs/graph post-search aggregation/](docs/graph%20post-search%20aggregation/) and [docs/rag-improvement/aggregation-refinement-plan.md](docs/rag-improvement/aggregation-refinement-plan.md) |
 | Multi-source result quality | [docs/plans/multi-source-result-quality-plan.md](docs/plans/multi-source-result-quality-plan.md) |

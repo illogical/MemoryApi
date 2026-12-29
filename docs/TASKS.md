@@ -4,7 +4,7 @@ This is the current roadmap and the only status list. Priorities updated 2026-12
 
 **Goal:** approve a fact once, then recall it privately from Hermes, ChatGPT Desktop and coding agents.
 
-**Resume here:** [take and verify the first production SQLite backup](plans/2026-12-22-seed-memories.md#first-production-backup).
+**Resume here:** confirm the running production mount and [reconcile the live stores](plans/2026-12-22-seed-memories.md#reconcile-the-live-stores) when Docker is reachable.
 
 **How we work**
 - This is a single-owner personal system. Prefer the smallest mechanism that works.
@@ -15,7 +15,9 @@ This is the current roadmap and the only status list. Priorities updated 2026-12
 
 ### 1. Protect production and verify deployment
 
-- [ ] **Back up SQLite.** Verify the production mount, make a consistent encrypted copy outside the checkout and check its integrity and record counts. Schedule daily encrypted off-host copies and test a failure alert.
+- [x] **First local SQLite backup (2026-12-29).** [Created and independently verified](production-sqlite-backup.md) an encrypted snapshot of the configured production file. Six tables matched, including 26 stored memories and 26 index mappings.
+- [ ] **Verify the runtime mount.** Compare Docker's live bind source with the backed-up path. The engine pipe was unavailable on December 29. Take a separate verified backup if the actual mount differs.
+- [ ] **Automate off-host recovery.** Schedule daily encrypted copies with a separately recoverable key. Download and verify a copy, exercise a failure alert and check for missed runs. The local copy depends on the original Windows profile.
 - [ ] **Check live stores.** Reconcile SQLite, Qdrant and Neo4j counts and ID mappings against the [production snapshot](plans/2026-12-22-seed-memories.md#production-snapshot). Investigate discrepancies before changing data.
 - [x] **Review queue:** new proposals and the queue both use `draft`. Stored memories can't be edited, deleted or committed through the queue.
 - [x] **Stored-only recall:** SQLite decides which IDs may be returned. This covers REST search, tags, category, lookup by ID, search-and-summarize, and MCP search and listing.
@@ -42,6 +44,16 @@ Work items S1–S6 are in the [seed and backup plan](plans/2026-12-22-seed-memor
 - [ ] **Seed baseline (S5):** the rewrite is in the checkout. Validate the 128 rows and record category, tag and entity baselines in test.
 - [ ] **Tag review:** collect 20 real questions with expected evidence. [Evaluate overlaps and aliases](plans/2026-12-22-seed-memories.md#tag-review-before-private-import) with Matt before changing the shared vocabulary. Reuse the questions for ranking changes.
 - [ ] **Private import (S6):** review the two legacy queue entries, author selected facts in an external file, import as drafts, approve individually and verify a fresh backup.
+
+## Local model evaluations
+
+The [model inventory](evaluation/2026-12-29-local-model-inventory-and-experiments.md) lists what is installed, the new candidates and where each is evaluated.
+
+- [x] **Model cleanup (2026-12-29).** Unused models were removed from Tiny-Tower and the MacBook.
+- [ ] **Machine parity.** Finish the Mac downloads, compare model IDs with Tiny-Tower and set the same context length on both.
+- [ ] **Extraction candidates:** run `granite4.2:3b` and `lfm3:1.7b` against the current models.
+- [ ] **Retrieval candidates:** add per-model task prefixes, rerun the Nomic baseline, then compare `embeddinggemma-2:270m` and `qwen3-embedding:0.6b`.
+- [ ] **Judge:** qualify `qwen3.6:35b-a3b-q8_0` in LMEval, then compare the other installed judges.
 
 ## Deployment follow-ups
 

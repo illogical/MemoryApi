@@ -10,25 +10,7 @@ Use [TASKS](../TASKS.md) for progress. This guide covers the first backup and th
 
 ## First production backup
 
-1. On the service host, confirm the `memory` container's actual mount for `/app/data/prod`. Its default host file is `data/prod/memory.db`. Check `MEMORYAPI_DATA_PATH` for overrides. If the mounted database is missing or its identity is uncertain, stop and resolve the target before opening it.
-2. Pick a new dated destination on encrypted storage outside the checkout. Pause approvals and other writers, stop `memory` with `docker compose stop memory`, and verify exclusive access. Record the source counts by status and deletion flag. Use a read-only SQLite connection and the [SQLite backup API](https://sqlite.org/backup.html) to capture a consistent snapshot including committed WAL data.
-3. Open the snapshot read-only. Require `PRAGMA integrity_check` to return `ok`, `PRAGMA foreign_key_check` to return zero rows and the grouped counts and relationship totals to match the source. Record the timestamp, build revision, counts and checksum in the encrypted backup location. Protect failed copies from use as restore points.
-4. Restart the existing container with `docker compose start memory` after releasing the source connection, including on backup failure. Check `/api/health` and `/api/status`. If verification failed, pause deployment and imports until a verified copy exists.
-5. Schedule daily consistent snapshots using SQLite's online backup API with a read-only source. Store encrypted, versioned copies off-host with the recovery key held separately. Verify downloaded checksums and integrity, alert the owner on failure or a missed daily run and exercise the alert with a disposable destination. Keep the last verified copy through failures.
-
-### Snapshot commands
-
-For the first backup use the SQLite CLI on the host after step 2 stops writers. Replace the paths below with the verified source and a **new** destination. Run from the SQLite shell opened with `sqlite3 -readonly "<absolute source path>"`. A backup can overwrite an existing destination. Keep the source and snapshot on separate paths.
-
-```sql
-.bail on
-SELECT Status, Deleted, COUNT(*) FROM Memories GROUP BY Status, Deleted;
-SELECT COUNT(*), COUNT(DISTINCT VectorId), COUNT(DISTINCT GraphId) FROM MemoryDatabaseRelations;
-.backup 'D:/REPLACE-WITH-ENCRYPTED-BACKUP-FOLDER/memory-YYYYMMDD-HHMM.db'
-.quit
-```
-
-Reopen the destination with `sqlite3 -readonly "<absolute snapshot path>"`. Repeat the two SELECTs and run the integrity checks in step 3. Use `Get-FileHash -Algorithm SHA256 -LiteralPath "<snapshot-path>"` for the checksum. Always follow step 4 to resume service. [SQLite CLI reference](https://sqlite.org/cli.html)
+The [Windows snapshot runbook](../production-sqlite-backup.md) contains the exact creation and verification commands and the December 29 receipt. The configured production file passed a full SQLite check, a foreign key check and a complete schema and row comparison after decryption. Docker was unreachable, so confirm the live mount before deployment. Keep the existing 26 memories through the reconciliation below.
 
 ### Reconcile the live stores
 
