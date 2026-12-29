@@ -2,6 +2,8 @@
 
 Compares the original ingestion prompts with rewritten ones across the local models. Production wording in `src/prompts/` stays the same until a winner is chosen. The one edit so far is a corrected placeholder in `tag_suggestion.md`.
 
+Next steps and known weaknesses: [next-run plan](2026-12-29-next-ingestion-eval-run.md).
+
 ## What is compared
 
 | Condition | Meaning |
@@ -60,9 +62,12 @@ Add `--limit=3` for a smoke test. Raw answers are saved to `reports/ingestion/NA
 
 ## Reading the results
 
-- Classification F1 averages the eight categories. Tagging F1 averages the cases. Entity F1 pools all names.
+- Classification F1 averages the eight categories. Tagging F1 averages the cases, separately for the benchmark and the seed memories. Entity F1 pools all names.
 - "Rejected" counts labels that MemoryAPI's validation would discard. For JSON it counts unreadable answers.
-- "vs v0 better/worse" counts cases that changed against the original prompt on the same model.
+- "vs v0" counts cases that got better/worse than with the original prompt on the same model. It says "unclear" when chance could explain the split. With many comparisons, about one in twenty will look real by luck.
+- For summaries, "vs v0" needs both exact details and clean format, so a prompt can count as better while losing details. Check the details column too.
+- Ranges show how far a score could move with a different draw of cases. They don't cover wrong labels.
+- Unfinished conditions are listed but not scored. `--labels` adds a table for every tag and category.
 - Tag suggestion checks only format, repeats and overlap with existing tags. `--details` lists the tags so a person can judge whether they are useful.
 - Aggregation uses 24 invented cases, six of them held back. "Unwanted facts" counts outdated, unrelated or injected text. It also counts an old value mentioned as replaced, unless the query asks about the past.
 - Compare speed only between models on the same machine.

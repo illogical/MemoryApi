@@ -52,7 +52,7 @@ The [model inventory](evaluation/2026-12-29-local-model-inventory-and-experiment
 - [x] **Model cleanup (2026-12-29).** Unused models were removed from Tiny-Tower and the MacBook.
 - [ ] **Machine parity.** `qwen3.6:35b-a3b-q8_0` and `qwen3.8:27b` have different IDs on the Mac and Tiny-Tower, and `qwen3.5:4b` was still missing on the Mac on December 29. Set the same context length on both.
 - [ ] **Ingestion prompts and models:** score the `2026-12-29-overnight` run, then follow the [evaluation plan](plans/2026-12-29-ingestion-model-and-prompt-evaluation.md) to choose prompts and models per task.
-- [ ] **Second prompt rewrite:** after the overnight run finishes, smoke test the `v3` prompts and the new suggestion and aggregation prompts, then repeat the run's commands with the same run name.
+- [ ] **Second prompt rewrite and better evals:** follow the [next-run plan](plans/2026-12-29-next-ingestion-eval-run.md). It covers the `v3` run, which models take part, and what to fix in the evals before choosing a winner.
 - [ ] **Aggregation query:** search summaries never receive the user's query. Pass it to `renderMemorySearchSummary` when aggregation `v1` is adopted.
 - [ ] **System prompt in production:** `OllamaModelClient` merges system and user text into one string. Both running containers use this path (checked December 29). Switch the client to `/api/chat` if `v0` beats `v0-flat` for the chosen models.
 - [ ] **Extraction candidates:** run `granite4.2:3b` and `lfm3:1.7b` against the current models.

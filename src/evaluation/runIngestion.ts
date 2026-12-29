@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Case, categories, loadCases, maxTokens, render, schemas, score, Task, tasks, Variant, variantHash, variants } from './ingestion';
+import { Case, loadCases, maxTokens, render, schemas, Task, tasks, Variant, variantHash, variants } from './ingestion';
 
 export type Row = {
     label: string, model: string, digest: string, task: Task, variant: string, prompt: string, id: string,
@@ -9,7 +9,7 @@ export type Row = {
 export type RunOptions = { run: string, server: string, host?: string, label: string, models: string[], tasks: Task[], limit: number, rounds: number };
 
 export const runDir = (run: string) => path.resolve('reports/ingestion', run);
-const key = (row: Pick<Row, 'model' | 'digest' | 'task' | 'variant' | 'prompt' | 'id'>) =>
+export const rowKey = (row: Pick<Row, 'model' | 'digest' | 'task' | 'variant' | 'prompt' | 'id'>) =>
     [row.model, row.digest, row.task, row.variant, row.prompt, row.id].join('|');
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -110,10 +110,10 @@ async function runRound(options: RunOptions) {
             for (const variant of variants[task]) {
                 const prompt = variantHash(task, variant);
                 // Reread each time, so two machines working one model from a shared folder skip each other's cases.
-                const finished = new Set(readRows(options.run).map(key));
+                const finished = new Set(readRows(options.run).map(rowKey));
                 for (const item of cases) {
                     const identity = { model, digest, task, variant: variant.name, prompt, id: item.id };
-                    if (finished.has(key(identity))) continue;
+                    if (finished.has(rowKey(identity))) continue;
                     let result, message = '';
                     for (const pause of [0, 5000, 60000]) {
                         await wait(pause);
@@ -139,93 +139,13 @@ async function runRound(options: RunOptions) {
     return problems.length;
 }
 
-const percent = (value: number) => Number.isFinite(value) ? (value * 100).toFixed(1) : '–';
-const middle = (values: number[], at: number) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * at) - 1] ?? 0;
-
 export function printStatus(run: string) {
-    const rows = [...new Map(readRows(run).map(row => [key(row), row])).values()];
+    const rows = [...new Map(readRows(run).map(row => [rowKey(row), row])).values()];
     const total = tasks.reduce((sum, task) => sum + loadCases(task).length * variants[task].length, 0);
     console.log('| Host | Model | Done | Cut off | Last result |\n|---|---|---:|---:|---|');
     for (const name of new Set(rows.map(row => row.label + '|' + row.model))) {
         const subset = rows.filter(row => row.label + '|' + row.model === name);
         const last = subset.map(row => row.at).sort().at(-1)!;
         console.log(`| ${name.replace('|', ' | ')} | ${subset.length}/${total} | ${subset.filter(row => row.done === 'length').length} | ${Math.round((Date.now() - Date.parse(last)) / 60000)} min ago |`);
-    }
-}
-
-export function printReport(run: string, only: Task[], showRegression: boolean, details: boolean) {
-    const rows = [...new Map(readRows(run).map(row => [key(row), row])).values()];
-    console.log(`# Ingestion evaluation ${run}\n`);
-    if (!showRegression) console.log('The regression split is held back. Use --regression only to confirm a final choice.\n');
-    for (const task of only) {
-        const cases = new Map(loadCases(task).filter(item => showRegression || item.split !== 'regression').map(item => [item.id, item]));
-        console.log(`\n## ${task}\n`);
-        console.log(task === 'suggestion'
-            ? '| Model | Prompt | Cases | Clean answers % | Usable tags | Rejected tags | Tags per memory | Cut off | p50 ms |\n|---|---|---:|---:|---:|---:|---:|---:|---:|'
-            : task === 'aggregation'
-            ? '| Model | Prompt | Cases | Fully correct % | Needed facts kept % | Unwanted facts | Format problems | Cut off | p50 ms |\n|---|---|---:|---:|---:|---:|---:|---:|---:|'
-            : task === 'summary'
-            ? '| Model | Prompt | Cases | Exact details kept % | Format problems | Length ratio | Cut off | p50 ms |\n|---|---|---:|---:|---:|---:|---:|---:|'
-            : '| Model | Prompt | Cases | F1 % | Precision % | Recall % | Benchmark correct % | Seed correct % | Rejected | vs v0 better/worse | p50 ms |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
-        const relevant = rows.filter(row => row.task === task && cases.has(row.id));
-        for (const name of new Set(relevant.map(row => row.model + '@' + row.digest))) {
-            const scored = new Map(variants[task].map(variant => {
-                const hash = variantHash(task, variant);
-                return [variant.name, relevant.filter(row => row.model + '@' + row.digest === name && row.variant === variant.name && row.prompt === hash)
-                    .map(row => ({ row, item: cases.get(row.id)!, result: score(task, variant, cases.get(row.id)!, row.raw) }))] as const;
-            }));
-            for (const [variant, results] of scored) {
-                if (!results.length) continue;
-                const sum = (pick: (entry: typeof results[number]) => number) => results.reduce((n, entry) => n + pick(entry), 0);
-                const tp = sum(e => e.result.tp), fp = sum(e => e.result.fp), fn = sum(e => e.result.fn);
-                const cut = results.filter(e => e.row.done === 'length').length;
-                // Tiny-Tower timings where it has any, so a column never mixes two machines.
-                const local = results.filter(e => e.row.label === 'tiny-tower');
-                const speed = middle((local.length ? local : results).map(e => e.row.ms - e.row.loadMs), 0.5);
-                const label = `| ${name.split('@')[0]} | ${variant} | ${results.length} |`;
-                if (task === 'suggestion' || task === 'aggregation') {
-                    const clean = percent(results.filter(e => e.result.ok).length / results.length);
-                    console.log(task === 'suggestion'
-                        ? `${label} ${clean} | ${tp} | ${fp} | ${(tp / results.length).toFixed(1)} | ${cut} | ${speed} |`
-                        : `${label} ${clean} | ${percent(tp / (tp + fn))} | ${fp} | ${sum(e => e.result.invalid)} | ${cut} | ${speed} |`);
-                    if (!details) continue;
-                    // Suggestions need a person to judge usefulness, so list them. Aggregation lists what went wrong.
-                    const notes = results.flatMap(e => task === 'suggestion' ? [`${e.item.id}: ${e.result.predicted.join(', ') || 'none'}`]
-                        : e.result.ok ? [] : [`${e.item.id}: ${[...e.result.flags!, ...e.result.predicted.map(fact => '+' + fact), e.result.fn && e.result.fn + ' missing'].filter(Boolean).join(' ')}`]);
-                    console.log(`<!-- ${name} ${variant}: ${notes.join('; ')} -->`);
-                    continue;
-                }
-                if (task === 'summary') {
-                    console.log(`${label} ${percent(tp / (tp + fn))} | ${sum(e => e.result.invalid)} | ${(sum(e => e.result.ratio!) / results.length).toFixed(2)} | ${cut} | ${speed} |`);
-                    continue;
-                }
-                const correct = (seed: boolean) => {
-                    const subset = results.filter(e => (e.item.split === 'seed') === seed);
-                    return percent(subset.filter(e => e.result.ok).length / subset.length);
-                };
-                // Classification reports macro-F1, so a model cannot win by favouring one category.
-                // Tagging averages each case, so one answer listing every tag cannot swamp the rest.
-                const f1 = task === 'entities' ? 2 * tp / (2 * tp + fp + fn) : task === 'tagging' ? sum(e =>
-                    2 * e.result.tp / (2 * e.result.tp + e.result.fp + e.result.fn || 1)) / results.length : categories.reduce((total, category) => {
-                    const hit = results.filter(e => e.item.category === category && e.result.ok).length;
-                    const said = results.filter(e => e.result.predicted[0] === category).length;
-                    const real = results.filter(e => e.item.category === category).length;
-                    return total + (said + real ? 2 * hit / (said + real) : 0);
-                }, 0) / categories.length;
-                const base = new Map((scored.get('v0') ?? []).map(e => [e.row.id, e.result]));
-                const quality = (result: { tp: number, fp: number, fn: number }) => 2 * result.tp / (2 * result.tp + result.fp + result.fn || 1) + (result.fp + result.fn ? 0 : 1);
-                const change = results.filter(e => base.has(e.row.id)).map(e => Math.sign(quality(e.result) - quality(base.get(e.row.id)!)));
-                console.log(`${label} ${percent(f1)} | ${percent(tp / (tp + fp))} | ${percent(tp / (tp + fn))} | ${correct(false)} | ${correct(true)} | ${sum(e => e.result.invalid)} | ${variant === 'v0' ? '–' : change.filter(n => n > 0).length + '/' + change.filter(n => n < 0).length} | ${speed} |`);
-                if (!details) continue;
-                const mistakes = new Map<string, number>();
-                for (const { item, result } of results.filter(e => !e.result.ok)) {
-                    const wrong = task === 'classification' ? [`${item.category}→${result.predicted[0] ?? 'rejected'}`]
-                        : task === 'tagging' ? [...result.predicted.filter(tag => !item.tags!.includes(tag)).map(tag => '+' + tag),
-                            ...item.tags!.filter(tag => !result.predicted.includes(tag)).map(tag => '-' + tag)] : [item.id];
-                    for (const mistake of wrong) mistakes.set(mistake, (mistakes.get(mistake) ?? 0) + 1);
-                }
-                console.log(`<!-- ${name} ${variant}: ${[...mistakes].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([text, n]) => text + ' ' + n).join(', ')} -->`);
-            }
-        }
     }
 }

@@ -1,11 +1,12 @@
 import { assertTestEnvironment } from '../services/memoryEnvironmentService';
 import { Task, tasks } from '../evaluation/ingestion';
-import { printReport, printStatus, runIngestion } from '../evaluation/runIngestion';
+import { printReport } from '../evaluation/ingestionReport';
+import { printStatus, runIngestion } from '../evaluation/runIngestion';
 
 async function main() {
     assertTestEnvironment('evaluateIngestion');
     const [command, ...args] = process.argv.slice(2);
-    const flags = ['regression', 'details'];
+    const flags = ['regression', 'details', 'labels'];
     const known = ['run', 'server', 'host', 'label', 'model', 'task', 'limit', 'rounds'];
     for (const arg of args) {
         const [name, value] = arg.replace(/^--/, '').split('=');
@@ -18,7 +19,9 @@ async function main() {
     if (chosen.some(task => !tasks.includes(task))) throw Error('Tasks are ' + tasks.join(', '));
 
     if (command === 'status') printStatus(run);
-    else if (command === 'report') printReport(run, chosen, args.includes('--regression'), args.includes('--details'));
+    else if (command === 'report') printReport(run, chosen, {
+        regression: args.includes('--regression'), details: args.includes('--details'), labels: args.includes('--labels'), models: value('model')?.split(',')
+    });
     else if (command === 'run') {
         const label = value('label') ?? 'local';
         if (!/^[\w-]+$/.test(label)) throw Error('Use letters, numbers and hyphens in --label');
