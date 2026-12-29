@@ -41,3 +41,20 @@ describe('ingestion prompt rendering', () => {
         expect(service.renderMemorySummary('x').taxonomySha256).toBeUndefined();
     });
 });
+
+describe('prompts that embed content directly', () => {
+    const service = new PromptTemplateService(path.join(process.cwd(), 'src', 'prompts'));
+    const text = "sed 's/x/[$&]/' and $1";
+
+    test('tag suggestions list the existing tags', () => {
+        const prompt = service.renderTagSuggestion('hello');
+        expect(prompt).toContain('Machine Learning, Generative AI');
+        expect(prompt).not.toMatch(/{+(tags|content)}+/);
+    });
+
+    test('replacement patterns in a memory survive', () => {
+        expect(service.renderTagSuggestion(text)).toContain(text);
+        expect(service.renderEntityExtraction(text)).toContain(text);
+        expect(service.renderMemorySearchSummary({ memories: text, mode: 'bullets', cluster_type: 'tag', cluster_key: 'Food' })).toContain(text);
+    });
+});

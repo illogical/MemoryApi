@@ -5,6 +5,8 @@ import { LoggingService } from './loggingService';
 import { ModelClient } from './modelClients';
 import { SqlService } from './sqlService';
 
+const SUMMARY_SYSTEM_MESSAGE = 'You are a concise memory summarizer. Output only the summary.';
+
 // Cluster summary interfaces for category/tag clusters
 export interface CategoryClusterSummary {
     key: string;
@@ -425,7 +427,7 @@ export class MemoryPostSearchAggregator {
 
         // Call LLM for summary
         const response = await this.getModel().respond([
-            { role: 'system', content: 'You are a concise memory summarizer. Output only the summary.' },
+            { role: 'system', content: SUMMARY_SYSTEM_MESSAGE },
             { role: 'user', content: prompt }
         ]);
         this.loggingService.debug(`[summarizeMemoriesLinear] LLM response:\n${response.content}`);
@@ -503,7 +505,7 @@ export class MemoryPostSearchAggregator {
 
             // Call LLM for cluster summary
             const response = await this.getModel().respond([
-                { role: 'system', content: 'You classify content into a single category. Output only the category.' },
+                { role: 'system', content: SUMMARY_SYSTEM_MESSAGE },
                 { role: 'user', content: prompt }
             ]);
             this.loggingService.debug(`[summarizeMemoriesByCategory] LLM response for '${categoryKey}':\n${response.content}`);
@@ -594,7 +596,7 @@ export class MemoryPostSearchAggregator {
             });
             this.loggingService.debug(`[summarizeMemoriesByTag] Prompt for tag '${tagKey}':\n${prompt}`);
             const response = await this.getModel().respond([
-                { role: 'system', content: 'Output only comma-separated tags, nothing else.' },
+                { role: 'system', content: SUMMARY_SYSTEM_MESSAGE },
                 { role: 'user', content: prompt }
             ]);
             this.loggingService.debug(`[summarizeMemoriesByTag] LLM response for tag '${tagKey}':\n${response.content}`);

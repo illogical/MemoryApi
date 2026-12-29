@@ -50,7 +50,11 @@ Work items S1–S6 are in the [seed and backup plan](plans/2026-12-22-seed-memor
 The [model inventory](evaluation/2026-12-29-local-model-inventory-and-experiments.md) lists what is installed, the new candidates and where each is evaluated.
 
 - [x] **Model cleanup (2026-12-29).** Unused models were removed from Tiny-Tower and the MacBook.
-- [ ] **Machine parity.** Finish the Mac downloads, compare model IDs with Tiny-Tower and set the same context length on both.
+- [ ] **Machine parity.** `qwen3.6:35b-a3b-q8_0` and `qwen3.8:27b` have different IDs on the Mac and Tiny-Tower, and `qwen3.5:4b` was still missing on the Mac on December 29. Set the same context length on both.
+- [ ] **Ingestion prompts and models:** score the `2026-12-29-overnight` run, then follow the [evaluation plan](plans/2026-12-29-ingestion-model-and-prompt-evaluation.md) to choose prompts and models per task.
+- [ ] **Second prompt rewrite:** after the overnight run finishes, smoke test the `v3` prompts and the new suggestion and aggregation prompts, then repeat the run's commands with the same run name.
+- [ ] **Aggregation query:** search summaries never receive the user's query. Pass it to `renderMemorySearchSummary` when aggregation `v1` is adopted.
+- [ ] **System prompt in production:** `OllamaModelClient` merges system and user text into one string. Both running containers use this path (checked December 29). Switch the client to `/api/chat` if `v0` beats `v0-flat` for the chosen models.
 - [ ] **Extraction candidates:** run `granite4.2:3b` and `lfm3:1.7b` against the current models.
 - [ ] **Retrieval candidates:** add per-model task prefixes, rerun the Nomic baseline, then compare `embeddinggemma-2:270m` and `qwen3-embedding:0.6b`.
 - [ ] **Judge:** qualify `qwen3.6:35b-a3b-q8_0` in LMEval, then compare the other installed judges.
@@ -68,6 +72,9 @@ Both Tailscale services stay admin-only. Complete these checks before any public
 - [ ] Keep memory content and queries out of logs and reports. Verify this before the first personal-data pilot, including when the service stays private.
 
 ## Later, when daily use calls for it
+
+- **Other local model sources:** compare LM Studio and Hugging Face models that Ollama lacks. LM Studio on Tiny-Tower already has `phi-4` and `ministral-3-14b-reasoning`.
+- **Inexpensive cloud models:** consider these only for tasks where local models fall short, starting with the summary judge because it runs rarely. LMApi has OpenRouter settings and a key, but the integration needs retesting and its model list looks dated. Estimate cost from recorded token counts first. Keep private memories out of cloud calls until that is decided.
 
 - **Vault or MemoryAPI:** atomic facts here, documents in the vault, with an optional pointer between them.
 - **Likes and usage counts:** start as a curation aid, not a ranking signal.

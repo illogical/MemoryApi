@@ -16,6 +16,7 @@ Read [README.md](README.md) first — it has the architecture, core services, da
 | **Anything that writes or resets data** | [docs/AI_AGENTS.md](docs/AI_AGENTS.md) — non-negotiable environment rules |
 | Ingestion prompts, classification, tagging, summarization | [docs/plans/2026-09-03-ingestion-prompt-refinement.md](docs/plans/2026-09-03-ingestion-prompt-refinement.md) |
 | Prompt quality problems, seed corpus questions | [docs/evaluation/prompt-refinement-findings.md](docs/evaluation/prompt-refinement-findings.md) |
+| Comparing ingestion prompts or models (`eval:ingestion`) | [docs/plans/2026-12-29-ingestion-model-and-prompt-evaluation.md](docs/plans/2026-12-29-ingestion-model-and-prompt-evaluation.md) |
 | Ingestion pipeline behavior end to end | [docs/ingestion/clean-slate-ingestion-plan.md](docs/ingestion/clean-slate-ingestion-plan.md) |
 | LLM retry/validation/fallback logic | [docs/llm-response-validation-and-retry.md](docs/llm-response-validation-and-retry.md) |
 | Choosing local models for ingestion, retrieval or evals | [docs/evaluation/2026-12-29-local-model-inventory-and-experiments.md](docs/evaluation/2026-12-29-local-model-inventory-and-experiments.md) |
@@ -75,7 +76,8 @@ The three ingestion prompts (`categorization.txt`, `tagging.txt`, `memory_summar
 - `allTags.json` and `allCategories.json` are the vocabulary. A tag or category used in a prompt example that isn't in those files is a bug — this has happened (`Archive`, `Personal`), see the findings doc.
 - Prompt few-shot examples must not appear verbatim in any evaluation dataset. Several currently do.
 - Classification and tagging outputs are validated and retried, with a `Note` fallback for classification and unknown-tag filtering for tagging. That protects stored data but hides poor raw prompt adherence — when evaluating, score the raw first response separately from the recovered pipeline result.
-- `tag_suggestion.md` and `aggregation_summary.txt` solve different problems (open-vocabulary suggestion, post-retrieval condensation) and are out of scope for the ingestion prompt work.
+- `tag_suggestion.md` and `aggregation_summary.txt` solve different problems (open-vocabulary suggestion, post-retrieval condensation) and are not part of the LMEval ingestion work. `eval:ingestion` covers them as the `suggestion` and `aggregation` tasks.
+- Never edit a versioned file in `src/evaluation/prompts/` once a run has used it. Add a new version, so saved answers stay comparable.
 
 ## Running things
 
@@ -97,6 +99,8 @@ bun run verify:data-isolation
 bun run eval:category  # existing single-metric evaluators
 bun run eval:tagging
 ```
+
+`eval:ingestion` and the chat calls in `eval:facts` and `eval:retrieval` go through LMApi so their activity is visible. Keep new model calls on that path, and target a machine by name.
 
 Every eval and test script is pinned to `MEMORY_DATA_ENV=test` through its package script. Keep it that way when adding one.
 

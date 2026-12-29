@@ -22,13 +22,13 @@ Tiny-Tower and the MacBook M5 Max are meant to hold the same tags. All 13 were i
 | `glm-4.7-flash:q8_0` | 29.7 | Backup judge. |
 | `qwen3.8:27b` † | 16.5 | Judge comparison. |
 
-**`gemma3:12b` does not match yet.** The Mac's fresh pull is `b92b218582c5`; Tiny-Tower's older copy is `f4031aab637d`, with different weight files. Before comparing results across machines, keep a copy of the old one (`ollama cp gemma3:12b gemma3:12b-2025`) and pull `gemma3:12b` again on Tiny-Tower. Earlier LMEval runs used the older copy.
+**Two tags differ between machines.** `qwen3.6:35b-a3b-q8_0` is `0218f872e86b` on Tiny-Tower and `53003244…` on the Mac; `qwen3.8:27b` is `22130167c4c2` and `1aa3ff0f…`. Don't pool their results. `gemma3:12b` now matches, and Tiny-Tower keeps the older copy used by earlier LMEval runs as `gemma3:12b-2025`.
 
 `granite4.2:8b` stays excluded from the LMEval matrix until its response path through LMApi is verified. It completed the direct Ollama fact evaluation.
 
 ## New candidates
 
-None of these were installed or evaluated at this snapshot. Pull the same tag on both machines when its evaluation starts, and add it to the shared set only if it earns a role. Descriptions come from the Ollama library pages, read 2026-12-29.
+`granite4.2:3b` and `lfm3:1.7b` are installed on Tiny-Tower and are in the [overnight run](../plans/2026-12-29-ingestion-model-and-prompt-evaluation.md). The others were not installed or evaluated at this snapshot. Pull the same tag on both machines when its evaluation starts, and add it to the shared set only if it earns a role. Descriptions come from the Ollama library pages, read 2026-12-29.
 
 | Candidate | Download | Evaluate for | Before running |
 |---|---:|---|---|

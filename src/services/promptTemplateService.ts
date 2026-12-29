@@ -126,7 +126,7 @@ export class PromptTemplateService {
     let template = fs.readFileSync(templatePath, 'utf-8');
     for (const [key, value] of Object.entries(variables)) {
       const regex = new RegExp(`{{${key}}}`, 'g');
-      template = template.replace(regex, value);
+      template = template.replace(regex, () => value);
     }
     return template;
   }
@@ -154,8 +154,8 @@ export class PromptTemplateService {
     }).join('\n');
 
     // Replace the {content} placeholder with the provided content
-    template = template.replace(/{content}/g, content);
-    template = template.replace(/{{tags}}/g, formattedTags);
+    template = template.replace(/{{tags}}/g, () => formattedTags);
+    template = template.replace(/{content}/g, () => content);
 
     // Store rendered output in cache
     this.tagSuggestionCache.set(content, template);
@@ -169,7 +169,7 @@ export class PromptTemplateService {
   renderEntityExtraction(content: string): string {
     const templatePath = this.resolveTemplatePath('entity_extraction.txt');
     let template = fs.readFileSync(templatePath, 'utf-8');
-    template = template.replace(/{{content}}/g, content);
+    template = template.replace(/{{content}}/g, () => content);
     return template;
   }
 

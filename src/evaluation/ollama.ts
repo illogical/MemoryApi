@@ -13,17 +13,22 @@ export async function localModel(model: string) {
     return entry;
 }
 
+// Goes through LMApi so it shows on the dashboard. LMApi's chat route drops format and think, so this uses generate.
 export async function chat(model: string, system: string, user: string, format: object) {
-    const response = await fetch(host + '/api/chat', {
+    // LMAPI_URL=direct skips LMApi, for when it is being changed or restarted.
+    const lmapi = process.env.LMAPI_URL ?? 'http://127.0.0.1:17100';
+    const direct = lmapi === 'direct';
+    const response = await fetch(direct ? host + '/api/generate' : lmapi + '/api/generate/server', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(90000), redirect: 'error',
-        body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-            format, options, stream: false, think: false })
+        body: JSON.stringify(direct
+            ? { model, prompt: user, system, format, options, think: false, stream: false }
+            : { serverName: 'Localhost', model, prompt: user, params: { system, format, options, think: false } })
     });
-    if (!response.ok) throw Error('Ollama chat failed ' + response.status);
-    const data = await response.json() as { message: { content: string }, prompt_eval_count: number, eval_count: number, done_reason: string };
-    if (data.done_reason === 'length' || typeof data.message?.content !== 'string') throw Error('Incomplete response');
-    return { content: data.message.content, tokens: data.prompt_eval_count + data.eval_count };
+    if (!response.ok) throw Error('LMApi request failed ' + response.status);
+    const data = await response.json() as { response: string, prompt_eval_count: number, eval_count: number };
+    if (data.eval_count >= options.num_predict || typeof data.response !== 'string') throw Error('Incomplete response');
+    return { content: data.response, tokens: data.prompt_eval_count + data.eval_count };
 }
 
 export function p95(samples: number[]) {
