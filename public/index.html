@@ -57,6 +57,31 @@
             display: none;
         }
 
+        .queue-filter {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .queue-filter[hidden] {
+            display: none;
+        }
+
+        .queue-filter select {
+            width: auto;
+        }
+
+        .filter-summary {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .filter-summary:empty {
+            display: none;
+        }
+
         .container {
             max-width: 800px;
             margin: 0 auto;
@@ -342,7 +367,8 @@
             border-bottom: none;
         }
 
-        .autocomplete-items div:hover {
+        .autocomplete-items div:hover,
+        .autocomplete-items div.autocomplete-active {
             background-color: var(--border-color);
         }
 
@@ -625,6 +651,14 @@
         </div>
 
         <h1>Memory Review Queue <span id="queue-count" class="queue-count" role="status" hidden></span></h1>
+        <div id="queue-filter" class="queue-filter" hidden>
+            <input id="filter-text" type="text" placeholder="Filter by text or tag..." aria-label="Filter by text or tag">
+            <select id="filter-category" aria-label="Filter by category">
+                <option value="">All categories</option>
+            </select>
+            <span id="filter-summary" class="filter-summary" role="status"></span>
+        </div>
+        <div id="filter-empty" class="empty-queue" hidden>No memories match this filter.</div>
         <div id="queue-container">
             <div class="loading">Loading queue...</div>
         </div>

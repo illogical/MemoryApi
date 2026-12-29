@@ -2,13 +2,11 @@
 
 OpenViking continues as Hermes's memory provider. Hermes uses MemoryAPI for explicit searches and helps you draft candidate memories for review. Start with standalone MemoryAPI. HomeBase hosting was retired on 2026-12-22. The service now runs as its own container behind `svc:memory` ([deployment plan](./2026-12-22-standalone-bun-docker-tailscale-service.md)).
 
-## Start with the skill
+## Start with explicit REST search
 
-On the Hermes host, copy the [memoryapi skill directory](../../integrations/hermes/skills/memoryapi/) from this checkout into the active profile's `skills/` directory. Copy the whole folder so `search.py` is available when you connect MemoryAPI. The default profile uses `~/.hermes/skills/`. Use the actual profile home for named profiles. Open a fresh private session and try this prompt. [Hermes skills guide](https://hermesagent.com/docs/user-guide/features/skills)
+Use synthetic data through P1 and P2 before asking Hermes to draft personal facts. Check the active profile and host identity. Keep both Tailscale services admin-only. For a separate host verify the search proxy allows the intended identity and denies access to the review queue and administrative routes. Check the policy without submitting a write. [Access requirements](../TASKS.md#before-public-access)
 
-> /memoryapi Draft up to five memories worth keeping from our work on OWNER/REPO. Focus on durable decisions, my working preferences and lessons that would help next time. Give me the exact text and evidence for each so I can edit or select it.
-
-Replace `OWNER/REPO` with one repository you have worked on with Hermes. You can draft the first list today while MemoryAPI is offline. For a Hermes-authored variant, share the starter skill with Hermes and ask it to create or update the local `memoryapi` skill using `skill_manage`. Keep the procedure in the skill and the candidate facts in chat for review.
+On the Hermes host, copy the [memoryapi skill directory](../../integrations/hermes/skills/memoryapi/) from this checkout into the active profile's `skills/` directory. Copy the whole folder so `search.py` is available when you connect MemoryAPI. The default profile uses `~/.hermes/skills/`. Use the actual profile home for named profiles. After P1, configure the URL in P2 and open a fresh private session. [Hermes skills guide](https://hermesagent.com/docs/user-guide/features/skills)
 
 ## P1 · Verify standalone MemoryAPI
 
@@ -28,15 +26,23 @@ From another terminal, inspect `/api/status` and `/api/status/model-provider` at
 
 Make `MEMORYAPI_URL` available to the Hermes process and restart the session. Use a loopback URL when Hermes and MemoryAPI share a host. For a separate Hermes machine, use a private HTTPS proxy that allows only `POST /api/memories/search`, or a loopback tunnel to a disposable test service. The helper can send a proxy bearer credential from `MEMORYAPI_SEARCH_TOKEN`. MemoryAPI's existing REST router includes write and administrative routes. Before using personal data, verify route-level access control and server-side approval filtering, including stale index entries.
 
-Ask “Search MemoryAPI for the Project Alder local review database.” Check that Hermes actually ran the helper and that the answer matches the returned record ID. Try a query without a supported answer and then disconnect the endpoint. Hermes should distinguish lack of evidence from service failure. Roll back by removing the skill from the profile and clearing its connection settings.
+> /memoryapi Search MemoryAPI for the Project Alder local review database. Cite the record ID and say if the evidence is insufficient.
+
+Check that Hermes ran the helper and returned the approved ID. Ask about an unrelated project and verify Hermes reports insufficient evidence, even if the API returns weak matches. Point the helper at an unused loopback port and verify it reports an outage. Restore the original URL. To roll back, remove the skill and clear its connection settings.
+
+## Repeat the search over MCP
+
+After P2 passes, repeat the three checks through the [planned private MCP connection](../../README.md#private-mcp-for-hermes-and-chatgpt-desktop) in Hermes and ChatGPT Desktop. Disable the REST skill for that run so the tool trace proves MCP handled the lookup. Simulate an outage by pointing the client at an unused loopback port. Restore the original URL afterwards. Record client, transport, discovered tools, expected IDs and outcome without copying queries or results into the repo.
 
 ## P3 · Prepare candidate memories
+
+After the backup and approval checks pass, choose one project and ask for at most five candidates with exact wording, scope and evidence. Keep candidates in chat until you select them.
 
 Ask “Use what you know about me and the projects we've worked on to draft a list of memories I might add to MemoryAPI. Check for possible duplicates.” Review the proposed text, supporting context and who or what each memory applies to. Hermes should flag uncertainty, stale information, conflicts and potential duplicates. The output is a list in chat for you to keep, edit or reject. Use synthetic context when qualifying this workflow.
 
 ## P4 · Submit selected memories
 
-Add explicitly selected and edited text through the existing MemoryAPI review UI. Check that the pending record is absent from search, approve it in the UI, then ask Hermes to retrieve it in a fresh session. Verify the record ID. If a pending item appears in search, stop and fix server-side visibility before using personal data.
+Use the review UI for a selected proposal. Once the proposal tool exists, repeat the check via `POST /api/review/queue` using synthetic content. Check that the draft is absent from search, approve it in the UI, then ask Hermes to retrieve it in a fresh session. Verify the ID. If a pending item appears in search, fix server-side visibility before using personal data.
 
 The helper and skill are available in this checkout. Record live Hermes acceptance and personal-data readiness separately in the [task checklist](../TASKS.md).
 

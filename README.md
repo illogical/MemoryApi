@@ -15,7 +15,7 @@ MemoryAPI is a personal memory service for retrieving preferences, project decis
 | SQLite | Memory rows, review state, index mappings, suggestions and search history. Updates across stores can diverge. Revision history and full-text recall are planned. |
 | Neo4j | Relationship storage. The summary path uses a second embedding lookup. Graph reads can degrade gracefully, but startup and writes still depend on graph operations. |
 | Inference | LM Studio, Ollama or LMApi for enrichment and summarization. Verify the embedding model separately. |
-| MCP | Local stdio tools for search, review proposals and bulk listing. Authenticated HTTP and compact recall are planned. |
+| MCP | The current stdio server opens its own stores. The [private desktop plan](#private-mcp-for-hermes-and-chatgpt-desktop) starts with search over the running API. |
 
 Keep the API behind a trusted local boundary. The standalone router includes administration and direct write endpoints without built-in client authentication. Search returns approved memories only, but anyone who can reach the API can write or approve. Do not expose this router directly to agent clients or publish it to the internet.
 
@@ -53,7 +53,9 @@ tailscale serve --service=svc:memory-dev --https=443 http://127.0.0.1:17113
 
 ### First-time setup: create and seed production
 
-Production starts empty. The `memory` container can't create it until you opt in, so it reports 503 until then. Do this once, on the host:
+**Existing installation?** [Back up and reconcile the stores](docs/plans/2026-12-22-seed-memories.md#first-production-backup) before upgrades. The December 22 installation used an earlier seed. Replaying `seed:prod` adds rows again, even if the file changed. A 503 can also indicate an unreachable store.
+
+Only use the following procedure when you have verified all three production targets are empty and reviewed every seed row for automatic approval. Confirm the host and container resolve the same storage targets. The container needs write access to create an empty database. Use a fresh PowerShell session in the checkout. The status example uses the default production port. Substitute the configured host port if it differs.
 
 ```pwsh
 # 1. Opt in to production writes for the memory container. Add to .env:
@@ -61,6 +63,9 @@ Production starts empty. The `memory` container can't create it until you opt in
 
 # 2. Stop the production container, so SQLite has one writer while seeding.
 docker compose stop memory
+if ($LASTEXITCODE -ne 0) { throw 'Verify the production writer has stopped' }
+$expected = (Get-Content -Raw -Encoding UTF8 src/samples/seedMemories.json | ConvertFrom-Json).memories.Count
+if (!$expected) { throw 'Empty or invalid seed' }
 
 # 3. Seed production with src/samples/seedMemories.json only, inserted as `stored`
 #    (never sampleMemories.json). The opt-in and inference are set for this
@@ -68,16 +73,29 @@ docker compose stop memory
 #    below, or LMApi once it runs as svc:lmapi.
 $env:MEMORY_ALLOW_PRODUCTION_WRITES = 'true'
 $env:LLM_PROVIDER = 'ollama'; $env:LLM_HOST = 'http://127.0.0.1:11434'; $env:LLM_MODEL = 'granite4.1:8b'
-bun run seed:prod              # expect "Loaded: 26. Failed: 0."
-Remove-Item Env:MEMORY_ALLOW_PRODUCTION_WRITES, Env:LLM_PROVIDER, Env:LLM_HOST, Env:LLM_MODEL
+try {
+    bun run seed:prod
+    if ($LASTEXITCODE -ne 0) { throw 'Inspect partial writes before retrying' }
+} finally {
+    Remove-Item Env:MEMORY_ALLOW_PRODUCTION_WRITES, Env:LLM_PROVIDER, Env:LLM_HOST, Env:LLM_MODEL
+}
+# Check the final log for "Loaded: $expected. Failed: 0." using the numeric value.
 
-# 4. Start both containers again and check that both are healthy.
+# 4. Rebuild and start both containers again and check that both are healthy.
 bun run docker:up
 bun run docker:ps              # memory and memory-dev: (healthy)
-Invoke-RestMethod http://127.0.0.1:17112/api/status   # vector/sql count 26 for a fresh seed
+$status = Invoke-RestMethod http://127.0.0.1:17112/api/status
+foreach ($store in 'sql', 'vector') {
+    if (!$status.$store.active -or $status.$store.count -ne $expected) {
+        throw "Check $store against the $expected input rows before continuing"
+    }
+}
+if (!$status.graph.active) { throw 'Check Neo4j connectivity' }
+# On the production Neo4j instance, compare MATCH (m:Memory) RETURN count(m)
+# with $expected. The graph count in /api/status measures relationships.
 ```
 
-`seed:prod` is a deliberate operator step. Never run it from automation, and never run it against a production store that already holds real memories: it adds the seeds again instead of skipping duplicates. Reset scripts always refuse production. To start development over, stop `memory-dev` first, then run `bun run refresh:dev` and `bun run docker:up`.
+Only an operator may run `seed:prod`. Reset scripts refuse production. To start development over, stop `memory-dev` first, then run `bun run refresh:dev` and `bun run docker:up`.
 
 ### Bringing everything back after a reboot
 
@@ -339,9 +357,19 @@ The [MCP server](src/app/memoryMcpServer.ts) runs as a separate stdio process wi
 | --- | --- |
 | `search_memories` | Takes the search-and-summarize options above. Returns full hits and generated context. Use small limits. |
 | `add_memory` | Accepts `Content` and returns a queue ID. Approval is still required. |
-| `list_all_memories` | Administrative bulk read that can include unapproved records. Keep unavailable to ordinary agents. |
+| `list_all_memories` | Bulk read of stored memories. Keep this administrative tool out of the desktop pilot. |
 
-Hermes uses the existing REST search endpoint for explicit lookups in the [standalone pilot](docs/plans/2026-12-11-hermes-memoryapi-pilot.md).
+### Private MCP for Hermes and ChatGPT Desktop
+
+**First prove REST search** with the [Hermes pilot](docs/plans/2026-12-11-hermes-memoryapi-pilot.md). Both Tailscale services remain admin-only. A separate agent host needs a search-only proxy or a tunnel to an isolated test service before it can participate.
+
+**Planned connection.** Hermes and ChatGPT Desktop each launch a local copy of the same stdio MCP server. It acts as a REST client. It reads a fixed service origin from `MEMORYAPI_URL` and calls only `POST /api/memories/search` over loopback or private HTTPS. Start with `search_memories` taking a query and returning up to three stored hits with IDs. Keep database credentials on the API host. Reserve stdout for MCP frames. Redact queries, content and credentials from diagnostics, including server logs, before using private facts. The current `bun run mcp` process logs inputs and opens databases directly.
+
+1. Configure Hermes to launch the local command. In ChatGPT Desktop, verify the installed build and account allow a private plugin with a local stdio command. Use a local thread and confirm the desktop host can reach the private origin. [Hermes MCP](https://hermesagent.com/docs/user-guide/features/mcp) · [ChatGPT plugins](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) · [Desktop stdio configuration](https://developers.openai.com/plugins/deploy/desktop-only)
+2. On each client, check initialization and tool discovery. Expect only `search_memories`. Repeat the pilot's known fact, no evidence and outage checks. Confirm drafts stay hidden and inspect stdout and logs using synthetic inputs. A private connection still sends returned facts to the calling assistant.
+3. After the backup and review checks pass, add explicit `add_memory` proposals via `POST /api/review/queue`. Require human approval in the UI. Keep bulk listing and administrative operations out of the client.
+
+Desktop-local tools apply to local sessions. For future web or mobile access, check workspace eligibility for [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) and a private HTTP MCP endpoint. Keep the REST service private and limit the tunnel to authenticated, approved tools. [OpenAI connection options](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
 ## HTTP File Testing in VS Code
 To easily test API endpoints using the provided `.http` files (such as `src/samples/memoryApiTest.http`), install the **REST Client** extension for VS Code:

@@ -2,6 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const queueContainer = document.getElementById('queue-container');
     let categories = [];
     let allTags = [];
+    const queueFilter = document.getElementById('queue-filter');
+    const filterText = document.getElementById('filter-text');
+    const filterCategory = document.getElementById('filter-category');
     let serverStatus = { vector: false, graph: false, sql: false, model: false };
 
     // Fetch initial data
@@ -13,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ]).then(([cats, tags, queue]) => {
         categories = cats;
         allTags = tags;
+        categories.forEach(cat => filterCategory.add(new Option(cat, cat)));
         renderQueue(queue);
     }).catch(err => {
         console.error('Error loading data:', err);
@@ -239,6 +243,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (count === 0) {
             queueContainer.innerHTML = '<div class="empty-queue">No memories in the review queue.</div>';
         }
+        updateFilterSummary();
+    }
+
+    filterText.addEventListener('input', applyFilter);
+    filterCategory.addEventListener('change', applyFilter);
+
+    // Hides cards rather than re-rendering them, so unsaved edits survive. It runs only when a
+    // filter changes, so a card can't disappear while it is being edited.
+    function applyFilter() {
+        const text = filterText.value.trim().toLowerCase();
+        const category = filterCategory.value;
+
+        queueContainer.querySelectorAll('.memory-card').forEach(card => {
+            const searchable = [
+                ...Array.from(card.querySelectorAll('textarea'), field => field.value),
+                ...Array.from(card.querySelectorAll('.tag'), tag => tag.firstChild.textContent)
+            ];
+            const matchesText = searchable.some(value => value.toLowerCase().includes(text));
+            const matchesCategory = !category || card.querySelector('select').value === category;
+            card.hidden = !(matchesText && matchesCategory);
+        });
+        updateFilterSummary();
+    }
+
+    function updateFilterSummary() {
+        const total = queueContainer.querySelectorAll('.memory-card').length;
+        const shown = queueContainer.querySelectorAll('.memory-card:not([hidden])').length;
+        const isFiltering = filterText.value.trim() !== '' || filterCategory.value !== '';
+
+        queueFilter.hidden = total === 0;
+        document.getElementById('filter-summary').textContent = isFiltering ? `Showing ${shown} of ${total}` : '';
+        document.getElementById('filter-empty').hidden = total === 0 || shown > 0;
     }
 
     function renderQueue(queue) {
@@ -346,11 +382,20 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 const val = tagInput.value.trim();
-                if (val && !currentTags.includes(val)) {
-                    currentTags.push(val);
-                    renderTags(tagsContainer, currentTags);
-                    tagInput.value = '';
+                if (!val) return;
+
+                // Only vocabulary tags are accepted, in their vocabulary spelling.
+                const knownTag = allTags.find(tag => tag.toLowerCase() === val.toLowerCase());
+                if (!knownTag) {
+                    showNotification(`"${val}" is not a known tag.`, 'error');
+                    return;
                 }
+                if (!currentTags.includes(knownTag)) {
+                    currentTags.push(knownTag);
+                    renderTags(tagsContainer, currentTags);
+                }
+                tagInput.value = '';
+                tagInput.dispatchEvent(new Event('input')); // Closes the suggestion list
             }
         });
 
@@ -372,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 Category: catSelect.value,
                 Tags: currentTags
             };
-            saveMemory(item.id, memoryData, false);
+            saveMemory(item.id, memoryData);
         };
 
         const commitBtn = document.createElement('button');
@@ -509,13 +554,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentFocus >= x.length) currentFocus = 0;
             if (currentFocus < 0) currentFocus = (x.length - 1);
             x[currentFocus].classList.add('autocomplete-active');
-            x[currentFocus].style.backgroundColor = "#e9e9e9";
+            x[currentFocus].scrollIntoView({ block: 'nearest' });
         }
 
         function removeActive(x) {
             for (let i = 0; i < x.length; i++) {
                 x[i].classList.remove('autocomplete-active');
-                x[i].style.backgroundColor = "#fff";
             }
         }
 
@@ -573,24 +617,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function commitMemory(id) {
-        if (!confirm('Are you sure you want to add this memory to the database?')) return;
         try {
             const res = await fetch(`api/review/commit/${id}`, {
                 method: 'POST'
             });
             if (res.ok) {
-                alert('Memory added to database!');
+                showNotification('Memory added to database!', 'success');
                 // Remove card from UI
                 const card = document.querySelector(`.memory-card[data-id="${id}"]`);
                 if (card) card.remove();
 
                 refreshQueueState();
             } else {
-                alert('Failed to commit memory.');
+                showNotification('Failed to add memory. It is still in the queue.', 'error');
             }
         } catch (err) {
             console.error(err);
-            alert('Error committing memory.');
+            showNotification('Error adding memory. Refresh the page to check whether it was added.', 'error');
         }
     }
 

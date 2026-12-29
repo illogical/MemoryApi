@@ -1,19 +1,19 @@
 # Writing memory files
 
-**For the owner.** This covers how to write rows for the seed file and the private production file. Loading and import behavior are in the [seed memories plan](../plans/2026-12-22-seed-memories.md).
+**Current operator guidance.** The 128-row seed rewrite is present. Validation, stable import IDs, per-field inference and external file import are planned. The current production seeder always loads the built-in seed and can duplicate records. Keep private files outside the checkout and wait for the [recovery and review checks](../TASKS.md#4-prove-recovery-and-review-labels-before-private-import) before import.
 
 ## Which file
 
 | File | Put here |
 |---|---|
 | `src/samples/seedMemories.json` (repo) | Real facts that are general and low-sensitivity, meaning nothing you'd mind a stranger reading. Tool preferences, work habits, general tastes. They load into every environment as `stored`. |
-| private `memories.json` (outside the repo) | Everything else: specific people, employers, private systems, locations, health, finances and anything you'd rather keep private. Imported into production as drafts for review. |
+| private `memories.json` (outside the repo) | Specific people, employers, private systems, locations, health, finances and other private facts. The planned importer queues them as drafts for individual review. |
 
 If you're unsure, it goes in the private file. Never put secrets in either file.
 
 ## Format
 
-Both files use the same UTF-8 JSON format.
+Use this UTF-8 JSON shape when preparing a future import. The optional `id` and empty-array rules below are targets for S1–S3.
 
 ```json
 {
@@ -32,7 +32,7 @@ Both files use the same UTF-8 JSON format.
 ```
 
 - `content` is required. Everything else is optional, and the model fills in what you leave out (review UI drafts show those guesses).
-- `id` is an optional slug you choose. Keep it stable. Re-importing with the same id updates that memory instead of duplicating it.
+- `id` is an optional slug you choose. Keep it stable so a later change can be proposed for review against the same memory.
 - `tools` and `projects`: `[]` means "reviewed, none", and leaving the field out means "let the model extract it."
 
 ## Writing checklist
@@ -41,7 +41,7 @@ Both files use the same UTF-8 JSON format.
 2. **A description that stands on its own.** Keep dates, negation, uncertainty, and whether something was proposed, decided or done.
 3. **One [category](../../src/samples/allCategories.json)** and a few [tags](../../src/samples/allTags.json) that would help you find the row, with exact capitalization. Note any missing tags separately rather than inventing them.
 4. **Named technologies in `tools`, named initiatives in `projects`**, spelled consistently.
-5. Run `npm run seed:validate -- --file=<path>` (after S1 lands). It reports problems by row and field and never edits the file.
+5. After S1 lands, validate the file locally with `npm run seed:validate -- --file=<path>`. Until then, review rows manually using the [seed plan](../plans/2026-12-22-seed-memories.md).
 
 ## Choosing a category
 
