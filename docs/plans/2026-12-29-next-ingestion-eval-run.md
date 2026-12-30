@@ -2,7 +2,7 @@
 
 Follows the [evaluation plan](2026-12-29-ingestion-model-and-prompt-evaluation.md), which explains the prompt versions and commands. This plan covers testing the new prompts, which models take part, and what to fix in the evals before choosing a winner.
 
-**Status:** Part 1 can start when the `2026-12-29-overnight` run finishes. Part 2A is done; the rest of Part 2 is not started.
+**Status:** Parts 1, 2A and 2B are done, and all 13 models have answered the new prompts. Next are 2C and 2D on the [shortlist](#shortlist).
 
 ## Rules while a run is live
 
@@ -72,16 +72,27 @@ These reuse saved answers. Add `--labels` for a table of every tag and category,
 3. Report tag scores separately for the benchmark and the seed memories. They measure different things, so one average hides both.
 4. Report the entity score by tools and projects, and the rate of invented names on memories that expect nothing.
 
-### B. Better answer keys
+### B. Better answer keys (done)
 
-1. **Settle the tag rule.** Decide whether a tag may repeat the category, as with Snippet. See [Part 3](#part-3-simplify-the-tags-after-the-v3-results) for the proposal. Record it in the [authoring guide](../evaluation/memory-authoring-guide.md).
-2. **Allow acceptable tags.** Add a new file listing extra tags that count as neither right nor wrong. Start with the 52 disputed memories. Models propose them; a person decides. Leave `seedMemories.json` alone.
-3. **Write a fresh held-back set** as `ingestion-holdout.v1.json`, before reading the `v3` results:
-   - Realistic memories, with no tag names in the text unless a person would naturally write them.
-   - At least ten per category, with extra weight on Prompt/Idea, Note/Preference and Event/History.
-   - At least 30 with entities, using new project names and names that look like people or places.
-   - Long, messy and multi-fact memories, which the current sets mostly lack.
-   - Labels reviewed by a person. `v3`'s author shouldn't be the only one writing the cases.
+The [labels](../evaluation/2026-12-29-label-review.md) were accepted as drafted on 2026-12-29.
+
+- Seed scores count acceptable tags as neither right nor wrong. The extra tags were chosen after seeing what models added with the `v2` prompts, so `v2` gains slightly more than `v3` from them.
+- The held-back cases are in the regression split. The runner asks about them only with `--holdout`, and `--variant=a,b` limits a run to the shortlisted prompts.
+
+## Shortlist
+
+From the visible cases, with nothing held back read. Not a final choice.
+
+| Task | Prompts | Notes |
+|---|---|---|
+| Category | `v1`, `v3-json` | `v1` is the best that production can send today |
+| Tags | `v3`, `v2-json` | Scores are still low on seed memories |
+| Entities | `v3` | Well ahead of `v1` on average |
+| Summary | `v3`, `v2` | Exact details and format only until the judge runs |
+| Aggregation | `v1` | `v0` almost never passes |
+| Suggestions | `v1` | Format only until a person rates usefulness |
+
+Models: `qwen3.6:35b-a3b-q8_0` (Tiny-Tower build), `gemma3:12b` and `qwen3.5:9b`.
 
 ### C. Judge what rules can't
 

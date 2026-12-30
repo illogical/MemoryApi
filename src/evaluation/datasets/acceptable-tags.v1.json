@@ -1,0 +1,366 @@
+{
+  "schemaVersion": "acceptable-tags.v1",
+  "reviewStatus": "accepted-as-drafted",
+  "categoryTags": {
+    "Reminder": ["Reminder", "To Do"],
+    "Snippet": ["Snippet"],
+    "Prompt": ["Prompt"]
+  },
+  "memories": [
+    {
+      "id": "seed-001",
+      "content": "I prefer a one-time purchase for a simple utility if the subscription adds nothing I use.",
+      "acceptableTags": ["Utility", "Shopping"]
+    },
+    {
+      "id": "seed-002",
+      "content": "When two local models write equally good summaries, I pick the one that finishes sooner.",
+      "acceptableTags": ["Optimization", "Comparison"]
+    },
+    {
+      "id": "seed-004",
+      "content": "In Paper Kite I like the reading pane on the right, especially on wide screens.",
+      "acceptableTags": ["Customize", "Software"]
+    },
+    {
+      "id": "seed-006",
+      "content": "I prefer to sketch a plan before opening the editor, even for a small feature.",
+      "acceptableTags": ["Plan"]
+    },
+    {
+      "id": "seed-007",
+      "content": "I like keeping the Firefox bookmarks toolbar hidden until I open a new tab.",
+      "acceptableTags": ["UX", "Config"]
+    },
+    {
+      "id": "seed-008",
+      "content": "I want a voice assistant to wait for my signal before responding to a long thought.",
+      "acceptableTags": ["UX", "Customize"]
+    },
+    {
+      "id": "seed-017",
+      "content": "Lantern Shelf returns 25 results per page unless the client specifies a smaller page size.",
+      "acceptableTags": ["Software"]
+    },
+    {
+      "id": "seed-018",
+      "content": "Paper Kite sends approved reading notes to Lantern Shelf. Drafts stay in Paper Kite.",
+      "acceptableTags": ["Draft", "Notes", "Software"]
+    },
+    {
+      "id": "seed-019",
+      "content": "Copper Finch measures whether a summary keeps the original dates and names.",
+      "acceptableTags": ["Summary"]
+    },
+    {
+      "id": "seed-021",
+      "content": "Ctrl+L focuses the address bar in Firefox on Windows.",
+      "acceptableTags": ["Software"]
+    },
+    {
+      "id": "seed-023",
+      "content": "A small notch on the lid makes the orientation of a printed enclosure easier to feel in the dark.",
+      "acceptableTags": ["UX"]
+    },
+    {
+      "id": "seed-024",
+      "content": "I keep open questions at the end of a brainstorm so they stay separate from decisions.",
+      "acceptableTags": ["Notes"]
+    },
+    {
+      "id": "seed-025",
+      "content": "The Git reference manual is where I look up less common merge options.",
+      "acceptableTags": ["Programming", "Software"]
+    },
+    {
+      "id": "seed-027",
+      "content": "Paper Kite checks for new recordings on startup and only while the inbox is open afterward.",
+      "acceptableTags": ["Software"]
+    },
+    {
+      "id": "seed-028",
+      "content": "The microphone icon in Paper Kite shows whether recording is active. It says nothing about transcription progress.",
+      "acceptableTags": ["Design"]
+    },
+    {
+      "id": "seed-029",
+      "content": "A median can hide a few very slow responses. I record the 95th percentile alongside it.",
+      "acceptableTags": ["Optimization"]
+    },
+    {
+      "id": "seed-031",
+      "content": "My racing profile has steering assists off and the driving line on for corners only.",
+      "acceptableTags": ["Customize"]
+    },
+    {
+      "id": "seed-032",
+      "content": "My workshop log records the material, print settings and fit of each prototype.",
+      "acceptableTags": ["Design"]
+    },
+    {
+      "id": "seed-033",
+      "content": "Maybe Paper Kite could suggest related books from Lantern Shelf while I review a transcript.",
+      "acceptableTags": ["Book", "Software"]
+    },
+    {
+      "id": "seed-034",
+      "content": "What if Copper Finch compared a small local model against a larger one on the same noisy transcripts?",
+      "acceptableTags": ["Comparison", "Generative AI"]
+    },
+    {
+      "id": "seed-036",
+      "content": "An assistant could flag two notes that disagree and let me choose whether one replaces the other.",
+      "acceptableTags": ["Notes", "Comparison"]
+    },
+    {
+      "id": "seed-037",
+      "content": "I am considering a read-only API that would let Copper Finch test searches against a sample Lantern Shelf catalog.",
+      "acceptableTags": ["Testing"]
+    },
+    {
+      "id": "seed-038",
+      "content": "I might learn Python by building a small command-line unit converter.",
+      "acceptableTags": ["Command", "Utility"]
+    },
+    {
+      "id": "seed-039",
+      "content": "A weekly digest could collect questions that appeared in several brainstorms without an answer.",
+      "acceptableTags": ["Summary"]
+    },
+    {
+      "id": "seed-042",
+      "content": "For a future rail trip I might plan a route around independent bookstores.",
+      "acceptableTags": ["Book"]
+    },
+    {
+      "id": "seed-043",
+      "content": "A puzzle game where players trade sounds instead of seeing a map might be fun.",
+      "acceptableTags": ["Design"]
+    },
+    {
+      "id": "seed-044",
+      "content": "We could build a cardboard robot arm together to learn how linkages work.",
+      "acceptableTags": ["Project"]
+    },
+    {
+      "id": "seed-045",
+      "content": "I wonder whether caching cover thumbnails would make Lantern Shelf scroll more smoothly.",
+      "acceptableTags": ["UX", "Improve"]
+    },
+    {
+      "id": "seed-046",
+      "content": "An e-reader mode that hides all controls except page turns could help with distraction-free reading.",
+      "acceptableTags": ["Design", "Software"]
+    },
+    {
+      "id": "seed-047",
+      "content": "Could a local model recognize when a speaker is brainstorming rather than making a commitment?",
+      "acceptableTags": ["Machine Learning"]
+    },
+    {
+      "id": "seed-048",
+      "content": "I might add a reason field to decision notes so future reviewers know why an option was rejected.",
+      "acceptableTags": ["Notes"]
+    },
+    {
+      "id": "seed-051",
+      "content": "For several years I kept a single running task list. Later I switched to a separate list for each project.",
+      "acceptableTags": ["Checklist"]
+    },
+    {
+      "id": "seed-052",
+      "content": "The earliest Copper Finch runs measured speed alone. Later versions added answer quality to the report.",
+      "acceptableTags": ["Machine Learning", "Improve"]
+    },
+    {
+      "id": "seed-053",
+      "content": "I used to install each development service directly on my laptop before moving them into Docker containers.",
+      "acceptableTags": ["Deployment"]
+    },
+    {
+      "id": "seed-055",
+      "content": "Early versions of Paper Kite sent every transcript to the review queue, including empty recordings.",
+      "acceptableTags": ["Review"]
+    },
+    {
+      "id": "seed-056",
+      "content": "I spent my first few years in software maintaining desktop tools before moving into web development.",
+      "acceptableTags": ["Software", "Programming"]
+    },
+    {
+      "id": "seed-057",
+      "content": "I used to run the entire test suite manually before every release. Eventually the build server took over.",
+      "acceptableTags": ["Deployment"]
+    },
+    {
+      "id": "seed-059",
+      "content": "My first printed cases relied on glue. After a few repairs I switched to removable screws.",
+      "acceptableTags": ["Improve"]
+    },
+    {
+      "id": "seed-060",
+      "content": "I used to plan every stop in advance, but over time I started leaving the last day of a trip open.",
+      "acceptableTags": ["Plan"]
+    },
+    {
+      "id": "seed-061",
+      "content": "Before I learned Git, I kept numbered folders for successive versions of my programs.",
+      "acceptableTags": ["Programming"]
+    },
+    {
+      "id": "seed-062",
+      "content": "My earliest experiments used only synthetic text. Later I added a separate set of manually reviewed examples.",
+      "acceptableTags": ["Data Science", "Testing"]
+    },
+    {
+      "id": "seed-063",
+      "content": "When I first tried voice notes I transcribed everything by hand. Eventually I started reviewing automatic transcripts instead.",
+      "acceptableTags": ["Automation", "Notes"]
+    },
+    {
+      "id": "seed-064",
+      "content": "For years our family kept recipes on index cards before we assembled a shared cookbook.",
+      "acceptableTags": ["Resource"]
+    },
+    {
+      "id": "seed-065",
+      "content": "On March 6, 2025, the Lantern Shelf catalog migration to SQLite finished.",
+      "acceptableTags": ["Update"]
+    },
+    {
+      "id": "seed-066",
+      "content": "On April 2, 2025, Copper Finch completed its first overnight comparison of two summarizers.",
+      "acceptableTags": ["Comparison", "Summary"]
+    },
+    {
+      "id": "seed-067",
+      "content": "At the spring demo, three volunteers tried the Paper Kite recording screen for the first time.",
+      "acceptableTags": ["Software", "Design"]
+    },
+    {
+      "id": "seed-069",
+      "content": "At Tuesday’s design review the team chose a single-column layout for small screens.",
+      "acceptableTags": ["Design", "UX"]
+    },
+    {
+      "id": "seed-072",
+      "content": "The nightly build published its first automated test report on June 12, 2025.",
+      "acceptableTags": ["Testing"]
+    },
+    {
+      "id": "seed-075",
+      "content": "I gave my first public talk on software maintenance at a community meetup in 2024.",
+      "acceptableTags": ["Software", "Work"]
+    },
+    {
+      "id": "seed-081",
+      "content": "Remind me to review the failed Copper Finch cases before the next model comparison.",
+      "acceptableTags": ["Comparison", "Follow Up"]
+    },
+    {
+      "id": "seed-082",
+      "content": "After the next Paper Kite trial, ask the volunteers whether they noticed the recording indicator.",
+      "acceptableTags": ["Research", "Testing"]
+    },
+    {
+      "id": "seed-084",
+      "content": "Add spare felt pads to my next hardware store shopping list.",
+      "acceptableTags": ["Checklist"]
+    },
+    {
+      "id": "seed-086",
+      "content": "Save the enclosure design tutorial to watch after the prototype review.",
+      "acceptableTags": ["Learning"]
+    },
+    {
+      "id": "seed-090",
+      "content": "At the end of each month, review the decisions that still lack a written reason.",
+      "acceptableTags": ["Notes"]
+    },
+    {
+      "id": "seed-093",
+      "content": "When the next Paper Kite prototype arrives, measure the button spacing.",
+      "acceptableTags": ["Design"]
+    },
+    {
+      "id": "seed-094",
+      "content": "Before choosing a local model, compare its memory use with the current baseline.",
+      "acceptableTags": ["Optimization", "Generative AI", "Machine Learning"]
+    },
+    {
+      "id": "seed-095",
+      "content": "Every Friday afternoon, clear the completed items from my scratch list.",
+      "acceptableTags": ["Checklist"]
+    },
+    {
+      "id": "seed-099",
+      "content": "Review this patch for behavior changes. For each concern, identify a test that would expose it.",
+      "acceptableTags": ["Testing", "Debugging"]
+    },
+    {
+      "id": "seed-100",
+      "content": "Turn these rough notes into a draft decision record. Leave the decision blank if nobody agreed.",
+      "acceptableTags": ["Notes"]
+    },
+    {
+      "id": "seed-101",
+      "content": "For each Copper Finch response, quote the claim that lacks support in the supplied evidence. Return an empty list if all claims are supported.",
+      "acceptableTags": ["Generative AI", "Review"]
+    },
+    {
+      "id": "seed-112",
+      "content": "Using only the listed ingredients, suggest two lunches and state which ingredients each uses.",
+      "acceptableTags": ["Plan"]
+    },
+    {
+      "id": "seed-113",
+      "content": "git log --oneline -5",
+      "acceptableTags": ["Software"]
+    },
+    {
+      "id": "seed-114",
+      "content": "git diff --stat",
+      "acceptableTags": ["Programming", "Software"]
+    },
+    {
+      "id": "seed-115",
+      "content": "pytest -q -k pagination",
+      "acceptableTags": ["Programming"]
+    },
+    {
+      "id": "seed-116",
+      "content": "docker compose ps",
+      "acceptableTags": ["Deployment"]
+    },
+    {
+      "id": "seed-120",
+      "content": "type DisplayMode = \"compact\" | \"expanded\";",
+      "acceptableTags": ["UX", "Design"]
+    },
+    {
+      "id": "seed-123",
+      "content": ".reading-pane { max-width: 65ch; margin-inline: auto; }",
+      "acceptableTags": ["Design"]
+    },
+    {
+      "id": "seed-124",
+      "content": "<button type=\"button\" aria-label=\"Pause recording\">Pause</button>",
+      "acceptableTags": ["Design"]
+    },
+    {
+      "id": "seed-125",
+      "content": "SELECT category, COUNT(*) AS total FROM examples GROUP BY category;",
+      "acceptableTags": ["Data Science"]
+    },
+    {
+      "id": "seed-126",
+      "content": "SELECT title FROM books WHERE finished = 0 ORDER BY title;",
+      "acceptableTags": ["Book"]
+    },
+    {
+      "id": "seed-127",
+      "content": "{\"theme\":\"system\",\"fontScale\":1.2}",
+      "acceptableTags": ["Customize", "Design"]
+    }
+  ]
+}

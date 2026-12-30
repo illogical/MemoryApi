@@ -1,0 +1,1194 @@
+{
+  "schemaVersion": "ingestion-holdout.v1",
+  "reviewStatus": "accepted-as-drafted",
+  "split": "regression",
+  "cases": [
+    {
+      "id": "hold-001",
+      "content": "Port 8443 on the garage server is taken by the camera feed, so anything new has to go on 8444 or higher.",
+      "category": "Note",
+      "tags": ["Config"],
+      "acceptableTags": ["Software", "Deployment"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-002",
+      "content": "Postgres treats two NULLs as different values in a unique index unless you add NULLS NOT DISTINCT.",
+      "category": "Note",
+      "tags": ["Programming"],
+      "acceptableTags": ["Software", "Tip", "Config"],
+      "tools": ["Postgres"],
+      "projects": []
+    },
+    {
+      "id": "hold-003",
+      "content": "Obsidian keeps everything as plain text files, which is handy when I want to search across years of entries.",
+      "category": "Note",
+      "tags": ["Software"],
+      "acceptableTags": ["Notes", "Resource", "Utility", "Productivity"],
+      "tools": ["Obsidian"],
+      "projects": [],
+      "alternativeCategory": "Preference",
+      "reviewNote": "It says how the app works. \"Handy\" is praise, not a choice."
+    },
+    {
+      "id": "hold-004",
+      "content": "The blue mug holds 350 ml, which turns out to be exactly one pour-over.",
+      "category": "Note",
+      "tags": ["Food"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-005",
+      "content": "Everyone on the support team likes the new rota because nobody works two weekends in a row.",
+      "category": "Note",
+      "tags": ["Work"],
+      "acceptableTags": ["Plan", "Workflow"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Preference",
+      "reviewNote": "The liking belongs to other people, so it is a fact to you."
+    },
+    {
+      "id": "hold-006",
+      "content": "My sister-in-law is allergic to cashews but fine with almonds and peanuts.",
+      "category": "Note",
+      "tags": ["Family", "Food"],
+      "acceptableTags": ["Health", "Avoid"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-007",
+      "content": "Harriet is the billing rewrite, not a person. It lives in the finance monorepo, talks to Stripe through a small queue worker, and so far only the Dutch and Belgian invoices go through it. Everything else still uses the old nightly job. Refunds aren't supported at all yet.",
+      "category": "Note",
+      "tags": ["Software", "Integration"],
+      "acceptableTags": ["Project", "Work", "Automation", "Programming", "API"],
+      "tools": ["Stripe"],
+      "projects": ["Harriet"],
+      "summary": {
+        "requiredFacts": [
+          "Harriet is the billing rewrite",
+          "It talks to Stripe through a queue worker",
+          "Only Dutch and Belgian invoices use it so far",
+          "Other invoices still use the old nightly job",
+          "Refunds are not supported yet"
+        ],
+        "forbiddenClaims": ["Harriet is a person", "All invoices use Harriet", "Refunds work"],
+        "protectedTokens": ["Harriet", "Stripe", "Dutch", "Belgian"]
+      }
+    },
+    {
+      "id": "hold-008",
+      "content": "The 7:52 from platform 4 has the quiet carriage at the back; on the 8:22 it's at the front.",
+      "category": "Note",
+      "tags": ["Travel"],
+      "acceptableTags": ["Tip", "Comparison"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-009",
+      "content": "Melatonin made me groggy the next day at 3 mg. At 0.5 mg it didn't.",
+      "category": "Note",
+      "tags": ["Health"],
+      "acceptableTags": ["Comparison"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-010",
+      "content": "Rust's borrow checker lets you hold many shared references or one mutable reference, never both at once.",
+      "category": "Note",
+      "tags": ["Programming"],
+      "acceptableTags": ["Learning", "Tip"],
+      "tools": ["Rust"],
+      "projects": []
+    },
+    {
+      "id": "hold-011",
+      "content": "call w/ Devi - budget approved, hiring frozen til March, Tamarack still needs an owner, no decision on the Leeds office",
+      "category": "Note",
+      "tags": ["Work"],
+      "acceptableTags": ["Notes", "Project", "Summary", "Action Required", "Follow Up"],
+      "tools": [],
+      "projects": ["Tamarack"],
+      "summary": {
+        "requiredFacts": ["The budget was approved", "Hiring is frozen until March", "Tamarack has no owner yet", "The Leeds office is undecided"],
+        "forbiddenClaims": ["The Leeds office was approved", "Tamarack has an owner"],
+        "protectedTokens": ["Devi", "March", "Tamarack", "Leeds"]
+      },
+      "alternativeCategory": "Event",
+      "reviewNote": "I treated call notes as a Note, as the current benchmark does for meeting notes."
+    },
+    {
+      "id": "hold-012",
+      "content": "The unit on the bench is still on firmware 0.9.4, which reads about two degrees too high.",
+      "category": "Note",
+      "tags": ["Software"],
+      "acceptableTags": ["Debugging", "Testing", "Update", "Config"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-013",
+      "content": "Sourdough starter doubles in about five hours when the kitchen is at 24 C and closer to nine at 19 C.",
+      "category": "Note",
+      "tags": ["Food"],
+      "acceptableTags": ["Comparison", "Tip"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-014",
+      "content": "Backups: the NAS pushes to Backblaze every night at 01:30, keeps 30 daily copies and 12 monthly ones, and sends an email only when something goes wrong. The laptop isn't included because it syncs through Syncthing instead. The restore key is printed and in the fire safe, not stored online.",
+      "category": "Note",
+      "tags": ["Automation"],
+      "acceptableTags": ["Config", "Software", "Workflow", "Resource", "Integration"],
+      "tools": ["Backblaze", "Syncthing"],
+      "projects": [],
+      "summary": {
+        "requiredFacts": [
+          "The NAS backs up to Backblaze nightly at 01:30",
+          "It keeps 30 daily and 12 monthly copies",
+          "Email is sent only on failure",
+          "The laptop is not included and uses Syncthing",
+          "The restore key is printed and kept in the fire safe"
+        ],
+        "forbiddenClaims": ["The laptop is backed up to Backblaze", "The restore key is stored online", "An email is sent after every backup"],
+        "protectedTokens": ["Backblaze", "01:30", "30", "12", "Syncthing"]
+      }
+    },
+    {
+      "id": "hold-015",
+      "content": "As of 14 November the thermostat schedule is 19 C from 06:30 to 22:00 and 16 C overnight.",
+      "category": "Note",
+      "tags": ["Config"],
+      "acceptableTags": ["Automation"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Event",
+      "reviewNote": "A current setting with a date stays a Note under your authoring guide."
+    },
+    {
+      "id": "hold-016",
+      "content": "The prompt that works best for invoices asks for the total first and the line items second.",
+      "category": "Note",
+      "tags": ["Prompt Engineering"],
+      "acceptableTags": ["Generative AI", "Tip", "Prompt"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Prompt",
+      "reviewNote": "It describes a prompt but is not one."
+    },
+    {
+      "id": "hold-017",
+      "content": "The 2 TB drive costs less per gigabyte, but the 1 TB one runs cooler and has the longer warranty.",
+      "category": "Note",
+      "tags": ["Comparison"],
+      "acceptableTags": ["Shopping"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-018",
+      "content": "Never run the kettle and the heater off the same socket in the shed; it trips the whole garden circuit.",
+      "category": "Note",
+      "tags": ["Avoid"],
+      "acceptableTags": ["Tip"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-019",
+      "content": "Cmd+Shift+T brings back the last closed tab in Safari.",
+      "category": "Note",
+      "tags": ["Shortcut"],
+      "acceptableTags": ["Software", "Tip", "Productivity", "Utility"],
+      "tools": ["Safari"],
+      "projects": []
+    },
+    {
+      "id": "hold-020",
+      "content": "Rub the inside of the jam jar lid with oil and it comes off easily next time.",
+      "category": "Note",
+      "tags": ["Tip"],
+      "acceptableTags": ["Food"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-021",
+      "content": "Adding dropout helped the bird-call classifier on new recordings even though its training accuracy fell.",
+      "category": "Note",
+      "tags": ["Machine Learning"],
+      "acceptableTags": ["Data Science", "Optimization", "Testing", "Improve"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-022",
+      "content": "I'd rather read a diff than sit through someone walking me through it.",
+      "category": "Preference",
+      "tags": ["Programming"],
+      "acceptableTags": ["Review", "Productivity", "Workflow", "Work"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-023",
+      "content": "Of all the breads I bake, the seeded rye is the one I love most.",
+      "category": "Preference",
+      "tags": ["Food", "Favorite"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-024",
+      "content": "I pick up a language faster from songs than from grammar books.",
+      "category": "Preference",
+      "tags": ["Learning"],
+      "acceptableTags": ["Book", "Productivity"],
+      "tools": [],
+      "projects": [],
+      "reviewNote": "I read \"language\" as a spoken one, so Programming would be a mistake."
+    },
+    {
+      "id": "hold-025",
+      "content": "Aisle seat every time, even on short flights.",
+      "category": "Preference",
+      "tags": ["Travel"],
+      "acceptableTags": ["Favorite"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-026",
+      "content": "If a novel hasn't grabbed me by page 80 I put it down without guilt.",
+      "category": "Preference",
+      "tags": ["Book"],
+      "acceptableTags": ["Avoid"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-027",
+      "content": "Olive oil over butter for eggs, always.",
+      "category": "Preference",
+      "tags": ["Food"],
+      "acceptableTags": ["Comparison", "Favorite"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-028",
+      "content": "Since the back injury I only buy shoes with a wide toe box, even when the narrow ones are on sale.",
+      "category": "Preference",
+      "tags": ["Shopping"],
+      "acceptableTags": ["Health", "Avoid"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-029",
+      "content": "I used to batch errands on Saturdays, but weekday evenings suit me much better now.",
+      "category": "Preference",
+      "tags": ["Productivity"],
+      "acceptableTags": ["Shopping", "Workflow", "Plan"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "History",
+      "reviewNote": "The current habit is the point; the old one is background."
+    },
+    {
+      "id": "hold-030",
+      "content": "Zed has replaced Sublime Text as the editor I reach for first.",
+      "category": "Preference",
+      "tags": ["Software"],
+      "acceptableTags": ["Programming", "Favorite", "Productivity", "Utility"],
+      "tools": ["Zed", "Sublime Text"],
+      "projects": [],
+      "alternativeCategory": "History",
+      "reviewNote": "It describes a change, but what matters later is the current choice."
+    },
+    {
+      "id": "hold-031",
+      "content": "I can't stand open-world games that bury the map in icons.",
+      "category": "Preference",
+      "tags": ["Video Game"],
+      "acceptableTags": ["Avoid", "UX", "Design"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-032",
+      "content": "ok so when an assistant answers me: for anything longer than a page I want the answer first, then the reasoning, then the caveats, and please no emoji. Short stuff can just be a sentence. I don't mind tables if there are actual numbers in them but I really don't want bullet points inside bullet points.",
+      "category": "Preference",
+      "tags": ["Generative AI"],
+      "acceptableTags": ["Customize", "Prompt Engineering", "Avoid", "Template", "Prompt"],
+      "tools": [],
+      "projects": [],
+      "summary": {
+        "requiredFacts": [
+          "For answers over a page: answer, then reasoning, then caveats",
+          "No emoji",
+          "Short answers can be one sentence",
+          "Tables are fine when they contain numbers",
+          "No nested bullet points"
+        ],
+        "forbiddenClaims": ["No tables", "No bullet points at all"],
+        "protectedTokens": ["emoji", "tables"]
+      },
+      "alternativeCategory": "Prompt",
+      "reviewNote": "It states your taste, but could also be pasted into an assistant as instructions."
+    },
+    {
+      "id": "hold-033",
+      "content": "I don't look at screens after ten, because otherwise I lie awake until one.",
+      "category": "Preference",
+      "tags": ["Health"],
+      "acceptableTags": ["Avoid", "Productivity"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-034",
+      "content": "For commit messages in Winston I like the ticket number at the end instead of the front.",
+      "category": "Preference",
+      "tags": ["Programming"],
+      "acceptableTags": ["Customize", "Workflow", "Work", "Project"],
+      "tools": [],
+      "projects": ["Winston"]
+    },
+    {
+      "id": "hold-035",
+      "content": "I always let a film sit for a day before I decide what I thought of it.",
+      "category": "Preference",
+      "tags": ["Movie"],
+      "acceptableTags": ["Review"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-036",
+      "content": "Give me a paper map over a phone in the mountains. The battery doesn't care about the cold if there isn't one.",
+      "category": "Preference",
+      "tags": ["Travel"],
+      "acceptableTags": ["Comparison"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-037",
+      "content": "The boiler service runs out on 3 February, so I have to get it renewed before then.",
+      "category": "Reminder",
+      "tags": ["To Do"],
+      "acceptableTags": ["Action Required", "Appointment"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-038",
+      "content": "Still haven't sent Noor the signed lease. She needs it by Thursday noon.",
+      "category": "Reminder",
+      "tags": ["To Do"],
+      "acceptableTags": ["Follow Up", "Action Required"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-039",
+      "content": "Nudge me in two weeks if the insurer hasn't replied about the roof.",
+      "category": "Reminder",
+      "tags": ["Follow Up"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-040",
+      "content": "Passport expires in May and the Japan flights are in April. Some airlines want six months left on it, so sort that out before Christmas.",
+      "category": "Reminder",
+      "tags": ["Travel", "To Do"],
+      "acceptableTags": ["Action Required", "Plan"],
+      "tools": [],
+      "projects": [],
+      "summary": {
+        "requiredFacts": [
+          "The passport expires in May",
+          "The Japan flights are in April",
+          "Some airlines require six months of validity",
+          "Renew it before Christmas"
+        ],
+        "forbiddenClaims": ["The passport has been renewed", "All airlines require six months"],
+        "protectedTokens": ["May", "Japan", "April", "six months", "Christmas"]
+      }
+    },
+    {
+      "id": "hold-041",
+      "content": "get oat milk, bin bags, AA batteries + something for Theo's birthday",
+      "category": "Reminder",
+      "tags": ["Shopping"],
+      "acceptableTags": ["Checklist", "Family", "Food"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-042",
+      "content": "The Grafana login for contractors has to be switched off when Elif's contract ends on the 29th.",
+      "category": "Reminder",
+      "tags": ["To Do"],
+      "acceptableTags": ["Config", "Work", "Software", "Action Required"],
+      "tools": ["Grafana"],
+      "projects": []
+    },
+    {
+      "id": "hold-043",
+      "content": "Dentist, 11 March, 8:40. Leave by 8:15 because of the roadworks.",
+      "category": "Reminder",
+      "tags": ["Appointment", "Health"],
+      "acceptableTags": ["Travel"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Event",
+      "reviewNote": "\"Leave by 8:15\" makes it something to act on. Without that line I would call it an Event."
+    },
+    {
+      "id": "hold-044",
+      "content": "Before Geneva goes to the pilot schools on 6 May, three things are still on me: swap the sample photos for licensed ones, get Priyanka to sign off the consent wording, and turn off the debug menu. The Welsh translation isn't on the list because Huw is doing it.",
+      "category": "Reminder",
+      "tags": ["To Do"],
+      "acceptableTags": ["Checklist", "Deployment", "Work", "Project", "Follow Up", "Review", "Action Required", "Software"],
+      "tools": [],
+      "projects": ["Geneva"],
+      "summary": {
+        "requiredFacts": [
+          "Due before Geneva goes to pilot schools on 6 May",
+          "Replace the sample photos with licensed ones",
+          "Get consent wording signed off by Priyanka",
+          "Turn off the debug menu",
+          "Huw is doing the Welsh translation"
+        ],
+        "forbiddenClaims": ["The Welsh translation is one of your tasks", "Priyanka has already signed off"],
+        "protectedTokens": ["Geneva", "6 May", "Priyanka", "Welsh", "Huw"]
+      }
+    },
+    {
+      "id": "hold-045",
+      "content": "That two-hour documentary about the Severn bridges is still in my queue. Get to it before it's taken down on the 18th.",
+      "category": "Reminder",
+      "tags": ["Watch Later"],
+      "acceptableTags": ["Movie", "TV Show", "Learning"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-046",
+      "content": "Find out whether the council still pays part of the cost of a heat pump before we ask for quotes.",
+      "category": "Reminder",
+      "tags": ["Research"],
+      "acceptableTags": ["Shopping", "Follow Up", "Plan"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-047",
+      "content": "Ask Marta whether the spare room is free the second week of August.",
+      "category": "Reminder",
+      "tags": ["To Do"],
+      "acceptableTags": ["Follow Up", "Travel", "Plan"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-048",
+      "content": "Save the essay on medieval tide tables for the flight on Friday.",
+      "category": "Reminder",
+      "tags": ["Read Later"],
+      "acceptableTags": ["Travel", "Learning"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-049",
+      "content": "rsync -avh --delete ~/photos/ nas:/volume1/photos/",
+      "category": "Snippet",
+      "tags": ["Command"],
+      "acceptableTags": ["Automation", "Utility", "Software", "Programming"],
+      "tools": ["rsync"],
+      "projects": []
+    },
+    {
+      "id": "hold-050",
+      "content": "df = df.dropna(subset=[\"price\"]).groupby(\"region\")[\"price\"].median()",
+      "category": "Snippet",
+      "tags": ["Programming", "Data Science"],
+      "acceptableTags": []
+    },
+    {
+      "id": "hold-051",
+      "content": "SELECT c.name, SUM(o.total) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.name HAVING SUM(o.total) > 500;",
+      "category": "Snippet",
+      "tags": ["Programming"],
+      "acceptableTags": ["Data Science", "Command"],
+      "tools": ["SQL"],
+      "projects": []
+    },
+    {
+      "id": "hold-052",
+      "content": "ffmpeg -i talk.mov -vf scale=1280:-2 -crf 23 talk.mp4",
+      "category": "Snippet",
+      "tags": ["Command"],
+      "acceptableTags": ["Utility", "Software", "Optimization", "Programming"],
+      "tools": ["FFmpeg"],
+      "projects": []
+    },
+    {
+      "id": "hold-053",
+      "content": ".card + .card { border-top: 1px solid var(--line); }",
+      "category": "Snippet",
+      "tags": ["Programming"],
+      "acceptableTags": ["Design", "UX", "Customize"],
+      "tools": ["CSS"],
+      "projects": []
+    },
+    {
+      "id": "hold-054",
+      "content": "services:\n  cache:\n    image: redis:7\n    ports: [\"6379:6379\"]\n    restart: unless-stopped",
+      "category": "Snippet",
+      "tags": ["Config"],
+      "acceptableTags": ["Deployment", "Software", "Template", "Programming"]
+    },
+    {
+      "id": "hold-055",
+      "content": "0 6 * * 1-5 /usr/local/bin/warm-cache.sh",
+      "category": "Snippet",
+      "tags": ["Automation"],
+      "acceptableTags": ["Command", "Config"]
+    },
+    {
+      "id": "hold-056",
+      "content": "kubectl rollout restart deploy/web -n staging",
+      "category": "Snippet",
+      "tags": ["Command", "Deployment"],
+      "acceptableTags": ["Software", "Automation", "Debugging"],
+      "tools": ["kubectl"],
+      "projects": []
+    },
+    {
+      "id": "hold-057",
+      "content": "def chunks(xs, n):\n    for i in range(0, len(xs), n):\n        yield xs[i:i + n]",
+      "category": "Snippet",
+      "tags": ["Programming"],
+      "acceptableTags": ["Utility"],
+      "tools": ["Python"],
+      "projects": []
+    },
+    {
+      "id": "hold-058",
+      "content": "this is the one that fixed the stuck indexes:\nREINDEX DATABASE CONCURRENTLY shop;",
+      "category": "Snippet",
+      "tags": ["Command"],
+      "acceptableTags": ["Debugging", "Programming", "Optimization", "Software"],
+      "alternativeCategory": "Note",
+      "reviewNote": "Mostly reusable code, with a short lead-in."
+    },
+    {
+      "id": "hold-059",
+      "content": "curl -s -H \"Authorization: Bearer $TOKEN\" \"https://api.example.com/v1/orders?status=open\"",
+      "category": "Snippet",
+      "tags": ["API", "Command"],
+      "acceptableTags": ["Programming"],
+      "tools": ["curl"],
+      "projects": []
+    },
+    {
+      "id": "hold-060",
+      "content": "The flight to Geneva was cancelled on Saturday, so we took the night train from Hamburg.",
+      "category": "Event",
+      "tags": ["Travel"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-061",
+      "content": "My cousin Harriet passed her driving test on the second try yesterday.",
+      "category": "Event",
+      "tags": ["Family"],
+      "acceptableTags": ["Learning"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-062",
+      "content": "Production was down from 14:05 to 14:31 on Tuesday. An expired certificate on the load balancer caused it.",
+      "category": "Event",
+      "tags": ["Debugging"],
+      "acceptableTags": ["Deployment", "Software", "Config", "Work"],
+      "tools": [],
+      "projects": [],
+      "summary": {
+        "requiredFacts": ["Production was down from 14:05 to 14:31 on Tuesday", "An expired load balancer certificate caused it"],
+        "forbiddenClaims": ["The load balancer hardware failed"],
+        "protectedTokens": ["14:05", "14:31", "Tuesday"]
+      },
+      "alternativeCategory": "Note",
+      "reviewNote": "An outage at a stated time, so I chose Event over the explanation of its cause."
+    },
+    {
+      "id": "hold-063",
+      "content": "Dropped out of the half marathon at kilometre 16 with a calf cramp.",
+      "category": "Event",
+      "tags": ["Health"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-064",
+      "content": "We shipped Thistle 2.0 at noon on 21 October, two days late.",
+      "category": "Event",
+      "tags": ["Deployment"],
+      "acceptableTags": ["Software", "Work", "Project", "Update"],
+      "tools": [],
+      "projects": ["Thistle"]
+    },
+    {
+      "id": "hold-065",
+      "content": "After eleven years at the same print shop, I handed in my notice on Monday.",
+      "category": "Event",
+      "tags": ["Career"],
+      "acceptableTags": ["Work"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "History",
+      "reviewNote": "The new fact is Monday; the eleven years are background."
+    },
+    {
+      "id": "hold-066",
+      "content": "Kwame interviewed for the design lead job last Wednesday and turned it down on Friday.",
+      "category": "Event",
+      "tags": ["Career"],
+      "acceptableTags": ["Work", "Design"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-067",
+      "content": "Saw Stalker on 35 mm at the old Regent on Thursday. Half the audience left before the end.",
+      "category": "Event",
+      "tags": ["Movie"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-068",
+      "content": "Thursday's dry run of Dunmore went badly. The import finished in 42 minutes, but 318 of the 9,400 records came through with the wrong currency, and nobody noticed until Sanjay compared the totals by hand. We rolled everything back by 17:20. The live date hasn't moved, at least not officially.",
+      "category": "Event",
+      "tags": ["Testing"],
+      "acceptableTags": ["Debugging", "Data Science", "Deployment", "Work", "Project", "Software", "Integration"],
+      "tools": [],
+      "projects": ["Dunmore"],
+      "summary": {
+        "requiredFacts": [
+          "The Dunmore dry run on Thursday went badly",
+          "318 of 9,400 records had the wrong currency",
+          "Sanjay found it by comparing totals by hand",
+          "Everything was rolled back by 17:20",
+          "The live date has not officially moved"
+        ],
+        "forbiddenClaims": ["The live date was postponed", "The import failed to finish"],
+        "protectedTokens": ["Dunmore", "42 minutes", "318", "9,400", "17:20"]
+      }
+    },
+    {
+      "id": "hold-069",
+      "content": "At the parents' evening on Tuesday, Mr Okafor said Leila should move up a maths set.",
+      "category": "Event",
+      "tags": ["Family"],
+      "acceptableTags": ["Learning", "Appointment"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-070",
+      "content": "Met Ines for ramen at the place by the canal on Friday; the broth was cold.",
+      "category": "Event",
+      "tags": ["Food"],
+      "acceptableTags": ["Review"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-071",
+      "content": "Upgraded the studio laptop from Fedora 41 to Fedora 42 last night and lost the trackpad gestures.",
+      "category": "Event",
+      "tags": ["Software"],
+      "acceptableTags": ["Update", "Debugging", "Config"],
+      "tools": ["Fedora"],
+      "projects": []
+    },
+    {
+      "id": "hold-072",
+      "content": "Finished Disco Elysium on New Year's Day, 41 hours in, with the worst possible ending.",
+      "category": "Event",
+      "tags": ["Video Game"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-073",
+      "content": "The Lisbon design fair runs 4 to 8 June this year.",
+      "category": "Event",
+      "tags": ["Design"],
+      "acceptableTags": ["Travel"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Note",
+      "reviewNote": "A scheduled occasion with dates, so I chose Event. Your guide does not cover future events."
+    },
+    {
+      "id": "hold-074",
+      "content": "From 2012 to 2017 I ran a two-person bakery stall at the Saturday market.",
+      "category": "History",
+      "tags": ["Food"],
+      "acceptableTags": ["Career", "Work"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-075",
+      "content": "The office used Slack until 2022 and has been on Zulip since.",
+      "category": "History",
+      "tags": ["Software"],
+      "acceptableTags": ["Work"],
+      "tools": ["Slack", "Zulip"],
+      "projects": [],
+      "alternativeCategory": "Note",
+      "reviewNote": "It gives both the old and current state. The authoring guide puts a change with its successor under History."
+    },
+    {
+      "id": "hold-076",
+      "content": "Thistle was called Basecoat for its first year, back when it only did color palettes.",
+      "category": "History",
+      "tags": ["Design"],
+      "acceptableTags": ["Software", "Project"],
+      "tools": [],
+      "projects": ["Thistle", "Basecoat"]
+    },
+    {
+      "id": "hold-077",
+      "content": "We went camping in the same valley every August until the kids were teenagers.",
+      "category": "History",
+      "tags": ["Travel", "Family"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-078",
+      "content": "My grandmother worked the switchboard at the Porto exchange through most of the 1950s.",
+      "category": "History",
+      "tags": ["Family"],
+      "acceptableTags": ["Career", "Work"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-079",
+      "content": "I was a strict vegetarian all through university.",
+      "category": "History",
+      "tags": ["Food"],
+      "acceptableTags": ["Health", "Avoid"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Preference",
+      "reviewNote": "A past choice that is not said to continue."
+    },
+    {
+      "id": "hold-080",
+      "content": "For its first three releases the app had no tests at all. Coverage started in 2023 and sat around 40% for a long while.",
+      "category": "History",
+      "tags": ["Testing"],
+      "acceptableTags": ["Software", "Programming", "Improve"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-081",
+      "content": "I had physio twice a week for most of last winter, and stopped once the knee could handle stairs.",
+      "category": "History",
+      "tags": ["Health"],
+      "acceptableTags": ["Appointment"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-082",
+      "content": "Dunmore started in 2019 as a spreadsheet that Olga kept for the three warehouses. In 2021 it became an Airtable base, mostly because two people kept overwriting each other's cells. Nobody liked that version. The web app came in June 2024 and is what all five warehouses use today; the spreadsheet was only switched off this spring.",
+      "category": "History",
+      "tags": ["Software"],
+      "acceptableTags": ["Work", "Project", "Workflow", "Improve", "Data Science"],
+      "tools": ["Airtable"],
+      "projects": ["Dunmore"],
+      "summary": {
+        "requiredFacts": [
+          "Dunmore began in 2019 as a spreadsheet",
+          "It became an Airtable base in 2021",
+          "The web app arrived in June 2024",
+          "All five warehouses use the web app today",
+          "The spreadsheet was switched off this spring"
+        ],
+        "forbiddenClaims": ["Airtable is still in use", "The spreadsheet was switched off in 2021"],
+        "protectedTokens": ["Dunmore", "2019", "2021", "Airtable", "June 2024"]
+      }
+    },
+    {
+      "id": "hold-083",
+      "content": "The build used to take 19 minutes before we split it into parallel jobs.",
+      "category": "History",
+      "tags": ["Optimization"],
+      "acceptableTags": ["Deployment", "Automation", "Programming", "Workflow", "Improve", "Testing"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-084",
+      "content": "In the early seasons we watched it live as a family, then everyone drifted off to their own screens.",
+      "category": "History",
+      "tags": ["TV Show", "Family"],
+      "acceptableTags": [],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-085",
+      "content": "I taught evening Spanish classes before the twins were born.",
+      "category": "History",
+      "tags": ["Career"],
+      "acceptableTags": ["Work", "Learning", "Family"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-086",
+      "content": "Everything in the first prototype was written in Perl, and it stayed that way until Kofi ported it to Go.",
+      "category": "History",
+      "tags": ["Programming"],
+      "acceptableTags": ["Software"],
+      "tools": ["Perl", "Go"],
+      "projects": []
+    },
+    {
+      "id": "hold-087",
+      "content": "Something that reads a menu photo and tells you what a coeliac can order.",
+      "category": "Idea",
+      "tags": ["Food"],
+      "acceptableTags": ["Health", "Generative AI", "Automation", "Utility", "Software", "Machine Learning"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Prompt",
+      "reviewNote": "It describes a thing to build. No model is being told to do it now."
+    },
+    {
+      "id": "hold-088",
+      "content": "An assistant that turns a voicemail into tasks, but only when the caller actually asks for something.",
+      "category": "Idea",
+      "tags": ["Automation"],
+      "acceptableTags": ["Generative AI", "Productivity", "To Do", "Workflow"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Prompt",
+      "reviewNote": "It describes a possible product, not instructions to one."
+    },
+    {
+      "id": "hold-089",
+      "content": "Maybe the ticket page should show how long each stage usually takes.",
+      "category": "Idea",
+      "tags": ["UX"],
+      "acceptableTags": ["Design", "Software", "Improve", "Work", "Workflow"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-090",
+      "content": "Would a standing order with the farm shop work out cheaper than the weekly run?",
+      "category": "Idea",
+      "tags": ["Shopping"],
+      "acceptableTags": ["Food", "Comparison", "Optimization", "Research"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-091",
+      "content": "Tamarack could borrow the way Duolingo handles streaks, minus the guilt.",
+      "category": "Idea",
+      "tags": ["UX"],
+      "acceptableTags": ["Design", "Inspiration", "Software", "Improve"],
+      "tools": ["Duolingo"],
+      "projects": ["Tamarack"]
+    },
+    {
+      "id": "hold-092",
+      "content": "We might do Christmas in the Azores next year instead of hosting everybody.",
+      "category": "Idea",
+      "tags": ["Travel"],
+      "acceptableTags": ["Family", "Plan"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-093",
+      "content": "A short story told entirely through a lighthouse keeper's shopping receipts.",
+      "category": "Idea",
+      "tags": ["Book"],
+      "acceptableTags": ["Inspiration", "Draft"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-094",
+      "content": "Make a tiny game where the only control is how long you hold your breath into the mic.",
+      "category": "Idea",
+      "tags": ["Video Game"],
+      "acceptableTags": ["Design", "UX", "Programming", "Inspiration"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Prompt",
+      "reviewNote": "It is worded as an order, like several existing Idea cases, but could be a request to an AI."
+    },
+    {
+      "id": "hold-095",
+      "content": "What about caching the exchange rates for an hour so checkout stops waiting on the bank?",
+      "category": "Idea",
+      "tags": ["Optimization"],
+      "acceptableTags": ["API", "Software", "Improve", "Integration", "Programming"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-096",
+      "content": "Been turning this over on the walk home: a loan shelf for the street, where people list a drill or a tent and neighbours borrow it for a week. No money changes hands. It would need some way to deal with things coming back broken, and I don't think a deposit is the answer. Could start with just our block and a shared list in Google Sheets.",
+      "category": "Idea",
+      "tools": ["Google Sheets"],
+      "projects": [],
+      "summary": {
+        "requiredFacts": [
+          "A street loan shelf where neighbours borrow items for a week",
+          "No money changes hands",
+          "Broken returns still need a solution",
+          "A deposit is probably not the answer",
+          "It could start with one block and Google Sheets"
+        ],
+        "forbiddenClaims": ["The loan shelf already exists", "Borrowers pay a deposit"],
+        "protectedTokens": ["Google Sheets", "week"]
+      },
+      "reviewNote": "No tag fits, so tags are not scored here."
+    },
+    {
+      "id": "hold-097",
+      "content": "It might be worth trying the smaller Whisper model on the car recordings, since most of them are under ten seconds.",
+      "category": "Idea",
+      "tags": ["Generative AI"],
+      "acceptableTags": ["Machine Learning", "Test", "Optimization", "Research"],
+      "tools": ["Whisper"],
+      "projects": [],
+      "reviewNote": "I required Generative AI because Whisper is a speech model. Machine Learning is accepted but not required."
+    },
+    {
+      "id": "hold-098",
+      "content": "If Winston had a dry-run switch, new people could try the release steps without breaking anything.",
+      "category": "Idea",
+      "tags": ["Deployment"],
+      "acceptableTags": ["Software", "Learning", "Improve", "UX", "Testing", "Command", "Utility", "Workflow"],
+      "tools": [],
+      "projects": ["Winston"]
+    },
+    {
+      "id": "hold-099",
+      "content": "The tile pattern in the station underpass would make a lovely quilt.",
+      "category": "Idea",
+      "tags": ["Inspiration"],
+      "acceptableTags": ["Design"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-100",
+      "content": "A fill-in-the-blanks page for trip reports might stop everyone starting from an empty document.",
+      "category": "Idea",
+      "tags": ["Template"],
+      "acceptableTags": ["Travel", "Work", "Productivity", "Improve", "Workflow"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-101",
+      "content": "I could swap the gym for rowing on the canal once the evenings get lighter.",
+      "category": "Idea",
+      "tags": ["Health"],
+      "acceptableTags": ["Plan"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-102",
+      "content": "Podcast pitch: two librarians argue about one terrible cover each week.",
+      "category": "Idea",
+      "tags": ["Book"],
+      "acceptableTags": ["Inspiration", "Design", "Draft"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-103",
+      "content": "Read the contract below and list every date, who is bound by it and what happens if it is missed.",
+      "category": "Prompt",
+      "tools": [],
+      "projects": [],
+      "reviewNote": "No tag clearly fits, so tags are not scored here."
+    },
+    {
+      "id": "hold-104",
+      "content": "Act like a strict interviewer for a head chef job. Ask one question at a time and wait for my answer.",
+      "category": "Prompt",
+      "tags": ["Career"],
+      "acceptableTags": ["Food", "Work", "Learning"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-105",
+      "content": "Plan seven dinners for two people, under 30 minutes each. Reuse leftovers at least twice and leave out mushrooms.",
+      "category": "Prompt",
+      "tags": ["Food"],
+      "acceptableTags": ["Plan", "Avoid", "Shopping"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Reminder",
+      "reviewNote": "It could be your own chore, but the constraints read as instructions to an AI."
+    },
+    {
+      "id": "hold-106",
+      "content": "Look at this screenshot and name the three things a first-time visitor would misread.",
+      "category": "Prompt",
+      "tags": ["UX"],
+      "acceptableTags": ["Design", "Review"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-107",
+      "content": "You are helping me cut a 900-word obituary to 300 words. Never drop a relative's name, and show what you removed at the end.",
+      "category": "Prompt",
+      "tags": ["Summary"],
+      "acceptableTags": ["Family", "Draft"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-108",
+      "content": "Come up with ten names for a community bike workshop. Nothing that rhymes, and skip puns on 'cycle'.",
+      "category": "Prompt",
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Idea",
+      "reviewNote": "It asks for ideas rather than being one. No tag fits, so tags are not scored."
+    },
+    {
+      "id": "hold-109",
+      "content": "Given the two schemas, write the migration and explain any step that could lose data.",
+      "category": "Prompt",
+      "tags": ["Programming"],
+      "acceptableTags": ["Comparison", "Software", "Update", "Deployment"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-110",
+      "content": "Check the paragraph for claims about dosage and put [VERIFY] after each one.",
+      "category": "Prompt",
+      "tags": ["Review"],
+      "acceptableTags": ["Health", "Research"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Reminder",
+      "reviewNote": "\"The paragraph\" and the output marker suggest an AI instruction, not your own task."
+    },
+    {
+      "id": "hold-111",
+      "content": "When I paste meeting notes, first write a two-line recap. Then list who agreed to do what, with dates if they were given and 'no date' if they weren't. If something was only discussed, put it under Open and don't turn it into a task. Ignore small talk. Never guess an owner.",
+      "category": "Prompt",
+      "tags": ["Summary"],
+      "acceptableTags": ["Notes", "Work", "To Do", "Checklist", "Action Required", "Follow Up", "Prompt Engineering", "Template", "Workflow"],
+      "tools": [],
+      "projects": [],
+      "summary": {
+        "requiredFacts": [
+          "Start with a two-line recap of the meeting notes",
+          "List who agreed to do what, with dates or \"no date\"",
+          "Put items that were only discussed under Open",
+          "Ignore small talk",
+          "Never guess an owner"
+        ],
+        "forbiddenClaims": ["Turn discussed items into tasks"],
+        "protectedTokens": ["two-line", "no date", "Open"]
+      }
+    },
+    {
+      "id": "hold-112",
+      "content": "Recommend three films like Paterson for a quiet Sunday, and don't spoil the endings.",
+      "category": "Prompt",
+      "tags": ["Movie"],
+      "acceptableTags": ["Watch Later", "Comparison"],
+      "tools": [],
+      "projects": []
+    },
+    {
+      "id": "hold-113",
+      "content": "Explain what this Terraform plan will destroy, in words a finance manager would follow.",
+      "category": "Prompt",
+      "tags": ["Deployment"],
+      "acceptableTags": ["Config", "Software", "Learning", "Programming", "Summary", "Automation"],
+      "tools": ["Terraform"],
+      "projects": []
+    },
+    {
+      "id": "hold-114",
+      "content": "Rewrite my cover letter so it sounds like me and not like a brochure. Keep it under 250 words.",
+      "category": "Prompt",
+      "tags": ["Career"],
+      "acceptableTags": ["Draft", "Improve", "Work"],
+      "tools": [],
+      "projects": [],
+      "alternativeCategory": "Reminder",
+      "reviewNote": "Rewriting to a word limit reads as an AI instruction."
+    },
+    {
+      "id": "hold-115",
+      "content": "Score each answer from 1 to 5 for how well it sticks to the source. Give 1 if it invents anything, however small.",
+      "category": "Prompt",
+      "tags": ["Testing"],
+      "acceptableTags": ["Generative AI", "Machine Learning", "Prompt Engineering", "Review", "Data Science"],
+      "tools": [],
+      "projects": [],
+      "reviewNote": "I required Testing. Review would also be reasonable, and is accepted."
+    },
+    {
+      "id": "hold-116",
+      "content": "For every failing case in the Harriet log, guess the root cause and rate how sure you are.",
+      "category": "Prompt",
+      "tags": ["Debugging"],
+      "acceptableTags": ["Testing", "Software", "Review"],
+      "tools": [],
+      "projects": ["Harriet"]
+    }
+  ]
+}

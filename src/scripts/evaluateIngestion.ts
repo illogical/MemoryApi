@@ -6,8 +6,8 @@ import { printStatus, runIngestion } from '../evaluation/runIngestion';
 async function main() {
     assertTestEnvironment('evaluateIngestion');
     const [command, ...args] = process.argv.slice(2);
-    const flags = ['regression', 'details', 'labels'];
-    const known = ['run', 'server', 'host', 'label', 'model', 'task', 'limit', 'rounds'];
+    const flags = ['regression', 'details', 'labels', 'holdout'];
+    const known = ['run', 'server', 'host', 'label', 'model', 'task', 'limit', 'rounds', 'variant'];
     for (const arg of args) {
         const [name, value] = arg.replace(/^--/, '').split('=');
         if (!arg.startsWith('--') || !(value ? known.includes(name) : flags.includes(name))) throw Error('Unknown option ' + arg);
@@ -33,7 +33,8 @@ async function main() {
         if (!Number.isInteger(limit) || limit < 0) throw Error('--limit must be a whole number');
         const rounds = Number(value('rounds') ?? 1);
         if (!Number.isInteger(rounds) || rounds < 1) throw Error('--rounds must be 1 or more');
-        await runIngestion({ run, rounds, label, models, tasks: chosen, limit, server, host: value('host') });
+        const names = value('variant')?.split(',');
+        await runIngestion({ holdout: args.includes('--holdout'), variants: names, run, rounds, label, models, tasks: chosen, limit, server, host: value('host') });
     } else throw Error('Use run, status or report');
 }
 

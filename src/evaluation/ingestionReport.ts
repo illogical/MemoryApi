@@ -141,7 +141,7 @@ type Conditions = Map<string, Map<string, Entry[]>>;
 
 // Keeps only conditions that answered every case the run has reached, so a half-finished row is never compared with a full one.
 export function finished(rows: Row[], task: Task, showRegression: boolean, models?: string[]): { conditions: Conditions, partial: string[], size: number } {
-    const cases = new Map(loadCases(task).filter(item => showRegression || item.split !== 'regression').map(item => [item.id, item]));
+    const cases = new Map(loadCases(task, showRegression).filter(item => showRegression || item.split !== 'regression').map(item => [item.id, item]));
     const current = new Map(variants[task].map(variant => [variant.name, { variant, hash: variantHash(task, variant) }]));
     const relevant = rows.filter(row => row.task === task && cases.has(row.id) && current.get(row.variant)?.hash === row.prompt
         && (!models || models.includes(row.model)));

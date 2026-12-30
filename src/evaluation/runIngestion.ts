@@ -6,7 +6,7 @@ export type Row = {
     label: string, model: string, digest: string, task: Task, variant: string, prompt: string, id: string,
     raw: string, done: string, inputTokens: number, outputTokens: number, ms: number, loadMs: number, at: string, via?: string
 };
-export type RunOptions = { run: string, server: string, host?: string, label: string, models: string[], tasks: Task[], limit: number, rounds: number };
+export type RunOptions = { run: string, server: string, host?: string, label: string, models: string[], tasks: Task[], limit: number, rounds: number, holdout?: boolean, variants?: string[] };
 
 export const runDir = (run: string) => path.resolve('reports/ingestion', run);
 export const rowKey = (row: Pick<Row, 'model' | 'digest' | 'task' | 'variant' | 'prompt' | 'id'>) =>
@@ -106,8 +106,8 @@ async function runRound(options: RunOptions) {
         const digest = entry.digest.slice(0, 12);
         let failedInARow = 0;
         model: for (const task of options.tasks) {
-            const cases = sample(loadCases(task), options.limit);
-            for (const variant of variants[task]) {
+            const cases = sample(loadCases(task, options.holdout), options.limit);
+            for (const variant of variants[task].filter(item => !options.variants || options.variants.includes(item.name))) {
                 const prompt = variantHash(task, variant);
                 // Reread each time, so two machines working one model from a shared folder skip each other's cases.
                 const finished = new Set(readRows(options.run).map(rowKey));

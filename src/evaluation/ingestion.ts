@@ -14,7 +14,7 @@ export type Aggregation = {
 };
 export type Case = {
     id: string, split: Split, text: string,
-    category?: string, tags?: string[], entities?: { tools: string[], projects: string[] },
+    category?: string, tags?: string[], acceptableTags?: string[], entities?: { tools: string[], projects: string[] },
     protectedTokens?: string[], aggregation?: Aggregation
 };
 // flat sends one "SYSTEM: ... USER: ..." string to /api/generate, as OllamaModelClient does today.
@@ -57,7 +57,8 @@ export const categories = JSON.parse(read('samples/allCategories.json')).Categor
 export const tags = groups.flatMap(group => group.Tags);
 export const promptText = (task: Task, version: string) => read(`evaluation/prompts/${task}.${version}.txt`);
 
-export function loadCases(task: Task): Case[] {
+// The held-back file loads only on request, so ordinary runs never ask a model about it.
+export function loadCases(task: Task, holdout = false): Case[] {
     if (task === 'aggregation') {
         const cases = JSON.parse(read('evaluation/datasets/aggregation.v1.json')).cases as (Aggregation & { id: string, split: Split })[];
         return cases.map(({ id, split, ...aggregation }) => ({ id, split, text: aggregation.query, aggregation }));
@@ -70,15 +71,30 @@ export function loadCases(task: Task): Case[] {
         category: item.classification?.expectedOutput, tags: item.tagging?.expectedLabels,
         protectedTokens: item.summarization?.protectedTokens
     }));
-    // The seed rows have no reviewed reference summaries, so summaries use the benchmark only.
-    if (task === 'summary') return cases;
+    const held = holdout ? loadHoldout(task) : [];
+    // The seed rows have no reviewed reference summaries, so summaries use the benchmark and held-back cases only.
+    if (task === 'summary') return cases.concat(held);
+    const labels = JSON.parse(read('evaluation/datasets/acceptable-tags.v1.json'));
+    const extra = new Map<string, string[]>(labels.memories.map((item: any) => [item.id, item.acceptableTags]));
     const seeds = JSON.parse(read('samples/seedMemories.json')).memories as any[];
-    const seedCases = seeds.map((item, index) => ({
-        id: 'seed-' + String(index + 1).padStart(3, '0'), split: 'seed' as const, text: item.content,
-        category: item.category, tags: item.tags, entities: { tools: item.tools, projects: item.projects }
-    }));
+    const seedCases = seeds.map((item, index) => {
+        const id = 'seed-' + String(index + 1).padStart(3, '0');
+        return { id, split: 'seed' as const, text: item.content, category: item.category, tags: item.tags,
+            acceptableTags: [...(extra.get(id) ?? []), ...(labels.categoryTags[item.category] ?? [])],
+            entities: { tools: item.tools, projects: item.projects } };
+    });
     // Suggestions have no reference answers, so every third memory is enough to check their format.
-    return task === 'suggestion' ? seedCases.filter((_, index) => index % 3 === 0) : cases.concat(seedCases);
+    return task === 'suggestion' ? seedCases.filter((_, index) => index % 3 === 0) : cases.concat(seedCases, held);
+}
+
+function loadHoldout(task: Task): Case[] {
+    const field = { classification: 'category', tagging: 'tags', summary: 'summary', entities: 'tools', suggestion: '', aggregation: '' }[task];
+    const { categoryTags } = JSON.parse(read('evaluation/datasets/acceptable-tags.v1.json'));
+    return (JSON.parse(read('evaluation/datasets/ingestion-holdout.v1.json')).cases as any[]).filter(item => item[field]).map(item => ({
+        id: item.id, split: 'regression' as const, text: item.content, category: item.category, tags: item.tags,
+        acceptableTags: [...(item.acceptableTags ?? []), ...(categoryTags[item.category] ?? [])],
+        entities: item.tools && { tools: item.tools, projects: item.projects }, protectedTokens: item.summary?.protectedTokens
+    }));
 }
 
 const list = (items: object) => ({ type: 'array', items, uniqueItems: true });
@@ -211,7 +227,9 @@ export function score(task: Task, variant: Variant, item: Case, raw: string): Sc
     if (task === 'tagging') {
         const labels: string[] = variant.json ? (parsed()?.tags ?? []) : text.split(',').map(tag => tag.trim()).filter(Boolean);
         const known = labels.flatMap(label => tags.find(tag => tag.toLowerCase() === String(label).toLowerCase()) ?? []);
-        return compare(item.tags!, [...new Set(known)], labels.length - known.length);
+        // An acceptable tag counts as neither right nor wrong.
+        const counted = known.filter(tag => item.tags!.includes(tag) || !item.acceptableTags?.includes(tag));
+        return compare(item.tags!, [...new Set(counted)], labels.length - known.length);
     }
     if (task === 'entities') {
         const value = parsed();
