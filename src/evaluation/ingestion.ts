@@ -49,6 +49,15 @@ export const variants: Record<Task, Variant[]> = {
         { name: 'v0-flat', prompt: 'v0', flat: true }, { name: 'v0', prompt: 'v0' }, { name: 'v1', prompt: 'v1' }
     ]
 };
+// Shortlisted prompts in the flattened shape the containers send, so they are tested as production would run them.
+const flattened: Record<Task, string[]> = {
+    classification: ['v1', 'v3'], tagging: ['v2', 'v3'], summary: ['v2', 'v3'],
+    entities: ['v3'], suggestion: ['v1'], aggregation: ['v1']
+};
+for (const task of tasks) variants[task].push(...flattened[task].map(prompt => ({ name: prompt + '-flat', prompt, flat: true })));
+
+// What MemoryAPI sends today. The aggregator passes no options, so it gets the Ollama client's default.
+export const productionTemperature: Record<Task, number> = { classification: 0.3, tagging: 0.3, summary: 0.3, entities: 0.1, suggestion: 0.3, aggregation: 0.7 };
 export const maxTokens: Record<Task, number> = { classification: 50, tagging: 100, summary: 150, entities: 200, suggestion: 150, aggregation: 1000 };
 
 const read = (file: string) => fs.readFileSync(path.resolve('src', file), 'utf-8').replace(/\r\n/g, '\n');

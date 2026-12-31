@@ -96,6 +96,8 @@ Models: `qwen3.6:35b-a3b-q8_0` (Tiny-Tower build), `gemma3:12b` and `qwen3.5:9b`
 
 ### C. Judge what rules can't
 
+Waiting for a person's marks on the [summary sheet](../evaluation/2026-12-30-summary-review.md) (20 summaries, some with planted errors) and the [suggestion sheet](../evaluation/2026-12-30-suggestion-review.md) (39 answers). The key to both is in `reports/ingestion/review-2026-12-30/key.json`, which is not committed.
+
 1. **Summaries:** have a judge check the required facts and forbidden claims for shortlisted prompts. Try `qwen3.8:27b` first, because the currently selected judge, `qwen3.6`, is also a candidate.
 2. **Qualify the judge** on about 20 summaries a person has marked, including some with planted errors. Don't use its scores if it misses planted errors.
 3. **Tag suggestions:** a person marks about 40 answers useful or not, with model and prompt names hidden.

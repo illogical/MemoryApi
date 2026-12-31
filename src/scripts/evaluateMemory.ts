@@ -11,13 +11,13 @@ async function main() {
     const embeddings = names('embedding');
     if (names('prompt').length > 1) throw Error('Choose one prompt per run');
     if (args.some(arg => !/^--(model|embedding)=[\w.:/-]+(,[\w.:/-]+)*$/.test(arg) &&
-        !(task === 'facts' && /^(--prompt=v[12]|--filter)$/.test(arg)))) throw Error('Use --model=name, --embedding=name, --filter or --prompt=v1|v2');
+        !(task === 'facts' && /^(--prompt=v[12]|--filter)$/.test(arg)) && !(task === 'retrieval' && arg === '--prefix'))) throw Error('Use --model=name, --embedding=name, --filter or --prompt=v1|v2');
     if (task === 'facts' && !embeddings.length) {
         const { evaluateFacts } = await import('../evaluation/evaluateFacts');
         await evaluateFacts(models.length ? models : ['qwen3.5:4b'], args.includes('--prompt=v2') ? 'v2' : 'v1', args.includes('--filter'));
     } else if (task === 'retrieval') {
         const { evaluateRetrieval } = await import('../evaluation/evaluateRetrieval');
-        await evaluateRetrieval(embeddings.length ? embeddings : ['nomic-embed-text:v1.5'], models);
+        await evaluateRetrieval(embeddings.length ? embeddings : ['nomic-embed-text:v1.5'], models, args.includes('--prefix'));
     } else throw Error('Choose retrieval or facts with a chat model');
 }
 

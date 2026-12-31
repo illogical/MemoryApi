@@ -7,6 +7,13 @@ import { cosine, expand, judge, rank, rerank, retrievalCases, unit, validateSele
 const prompt = 'Select only evidence that directly answers the question for the identified project. Prefer current decisions over retired ones. Return ordered candidate IDs in {"ids":[]}. Return an empty array when ambiguous or unsupported.';
 const format = { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] };
 
+// Each embedding model's documented [query, document] prefixes. Off unless asked, to keep the first baseline comparable.
+const prefixes: Record<string, [string, string]> = {
+    'nomic-embed-text:v1.5': ['search_query: ', 'search_document: '],
+    'embeddinggemma-2:270m': ['task: search result | query: ', 'title: none | text: '],
+    'qwen3-embedding:0.6b': ['Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: ', '']
+};
+
 async function lexicalSearch(records: Evidence[], queries: Query[]) {
     assertCanWriteMemory('synthetic in-memory FTS5');
     const db = new sqlite3.Database(':memory:');
@@ -63,7 +70,7 @@ function report(strategy: string, rows: Row[]) {
     }
 }
 
-export async function evaluateRetrieval(embeddings: string[], models: string[]) {
+export async function evaluateRetrieval(embeddings: string[], models: string[], prefix = false) {
     const { records, queries } = retrievalCases();
     console.log('# Synthetic retrieval v1\n');
     console.log('Corpus', digest([records, queries]), 'Limit 5. Cutoff 0.60. In-memory cosine and simulated relationships.');
@@ -72,15 +79,17 @@ export async function evaluateRetrieval(embeddings: string[], models: string[]) 
     for (const name of embeddings) {
         const model = await localModel(name);
         console.log('\nEmbedding', model.name, model.digest);
+        const [queryPrefix, documentPrefix] = prefix ? prefixes[model.name] ?? ['', ''] : ['', ''];
+        console.log('Prefixes', JSON.stringify([queryPrefix, documentPrefix]));
         const client = new OllamaEmbeddingClient(host);
         await client.load(model.name);
         const vectors: number[][] = [];
-        for (const record of records) vectors.push(unit(await client.embed(record.content)));
+        for (const record of records) vectors.push(unit(await client.embed(documentPrefix + record.content)));
         const runs = new Map<string, Row[]>();
         const shortlist = new Map<string, Hit[]>();
         for (const query of queries) {
             const start = performance.now();
-            const vector = unit(await client.embed(query.text));
+            const vector = unit(await client.embed(queryPrefix + query.text));
             const all = rank(records.map((record, i) => ({ ...record, score: cosine(vector, vectors[i]) })));
             const ms = performance.now() - start;
             const top = all.slice(0, 5);

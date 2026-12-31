@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Case, loadCases, maxTokens, render, schemas, Task, tasks, Variant, variantHash, variants } from './ingestion';
+import { Case, loadCases, maxTokens, productionTemperature, render, schemas, Task, tasks, Variant, variantHash, variants } from './ingestion';
 
 export type Row = {
     label: string, model: string, digest: string, task: Task, variant: string, prompt: string, id: string,
-    raw: string, done: string, inputTokens: number, outputTokens: number, ms: number, loadMs: number, at: string, via?: string
+    raw: string, done: string, inputTokens: number, outputTokens: number, ms: number, loadMs: number, at: string, via?: string, temperature?: number, seed?: number
 };
-export type RunOptions = { run: string, server: string, host?: string, label: string, models: string[], tasks: Task[], limit: number, rounds: number, holdout?: boolean, variants?: string[] };
+export type RunOptions = { run: string, server: string, host?: string, label: string, models: string[], tasks: Task[], limit: number, rounds: number, holdout?: boolean, variants?: string[], sampleSeed?: number };
 
 export const runDir = (run: string) => path.resolve('reports/ingestion', run);
 export const rowKey = (row: Pick<Row, 'model' | 'digest' | 'task' | 'variant' | 'prompt' | 'id'>) =>
@@ -41,17 +41,25 @@ async function request(url: string, body?: object, timeout = 180000) {
     return await response.json() as any;
 }
 
+// The same LMApi generate route, for callers that build their own prompt.
+export async function generate(server: string, model: string, prompt: string, params: object) {
+    return await request(lmapi + '/api/generate/server', { serverName: server, model, prompt, params }, 600000);
+}
+
 // LMApi lists model names without digests, so this one read-only lookup asks the machine's Ollama directly.
 async function inventory(server: string, host?: string): Promise<{ name: string, digest: string }[]> {
     if (host) return (await request(host + '/api/tags', undefined, 10000)).models;
-    await request(`${lmapi}/api/servers/${encodeURIComponent(server)}/models`, undefined, 15000); // also refreshes LMApi's list
+    // LMApi can keep a machine marked offline long after it is back, so ask it to look again.
+    await request(`${lmapi}/api/servers/${encodeURIComponent(server)}/refresh`, {}, 30000);
     const servers = await request(lmapi + '/api/servers', undefined, 15000) as { config: { name: string, baseUrl: string } }[];
     const target = servers.find(item => item.config.name === server);
     if (!target) throw Error('LMApi has no server named ' + server);
     return (await request(target.config.baseUrl.replace('host.docker.internal', '127.0.0.1') + '/api/tags', undefined, 10000)).models;
 }
 
-export async function ask(server: string, model: string, task: Task, variant: Variant, item: Case, host?: string) {
+export async function ask(server: string, model: string, task: Task, variant: Variant, item: Case, host?: string, sampleSeed?: number) {
+    // A sample seed means a repeat at production temperature. Each repeat belongs in its own run.
+    const temperature = sampleSeed === undefined ? 0 : productionTemperature[task], seed = sampleSeed ?? 42;
     const { system, user } = render(task, variant, item.text, item.aggregation);
     // These reason even when asked not to, and those tokens count against the limit, so they get room to finish.
     const reasons = /^(gpt-oss|lfm3):/.test(model);
@@ -62,7 +70,7 @@ export async function ask(server: string, model: string, task: Task, variant: Va
     const params = {
         ...(!variant.flat && { system }), ...(variant.json && { format: schemas[task] }),
         think: model.startsWith('gpt-oss') ? 'low' : false, keep_alive: '10m',
-        options: { temperature: 0, seed: 42, num_ctx: 8192, num_predict: limit }
+        options: { temperature, seed, num_ctx: 8192, num_predict: limit }
     };
     // LMApi forwards these params to the same Ollama route, so both paths send an identical request.
     const data = host
@@ -72,7 +80,7 @@ export async function ask(server: string, model: string, task: Task, variant: Va
     const outputTokens = data.eval_count ?? 0;
     // LMApi does not return Ollama's stop reason, so reaching the limit counts as cut off.
     return { raw: data.response as string, done: outputTokens >= limit ? 'length' : 'stop', inputTokens: data.prompt_eval_count ?? 0, outputTokens,
-        ms: Math.round(performance.now() - start), loadMs: Math.round((data.load_duration ?? 0) / 1e6), via: host ? 'ollama' : 'lmapi' };
+        ms: Math.round(performance.now() - start), loadMs: Math.round((data.load_duration ?? 0) / 1e6), via: host ? 'ollama' : 'lmapi', temperature, seed };
 }
 
 // Finished cases are skipped, so another round only fills gaps left by a sleeping host or an unfinished download.
@@ -117,7 +125,7 @@ async function runRound(options: RunOptions) {
                     let result, message = '';
                     for (const pause of [0, 5000, 60000]) {
                         await wait(pause);
-                        try { result = await ask(options.server, model, task, variant, item, options.host); break; }
+                        try { result = await ask(options.server, model, task, variant, item, options.host, options.sampleSeed); break; }
                         catch (error) { message = (error as Error).message; }
                     }
                     if (!result) {
